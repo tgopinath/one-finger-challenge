@@ -1,0 +1,14 @@
+plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.kotlin.compose) apply false
+    alias(libs.plugins.kotlin.serialization) apply false
+    alias(libs.plugins.google.services) apply false
+    alias(libs.plugins.firebase.crashlytics) apply false
+}
+
+buildscript {
+    dependencies {
+        // AGP 9 ships built-in Kotlin; pin KGP so the compiler matches the 2026 libraries.
+        classpath(libs.kotlin.gradlePlugin)
+    }
+}

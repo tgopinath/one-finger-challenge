@@ -1,0 +1,26 @@
+{
+  "name": "one-finger-challenge-functions",
+  "private": true,
+  "description": "Cloud Functions for One Finger Challenge",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:test": "tsc -p tsconfig.test.json",
+    "test": "npm run build:test && node --test lib-test/test/*.test.js",
+    "serve": "npm run build && firebase emulators:start --only functions,firestore,auth",
+    "set-admin": "npm run build:test && node lib-test/scripts/setAdmin.js",
+    "deploy": "firebase deploy --only functions"
+  },
+  "dependencies": {
+    "@googleapis/androidpublisher": "^42.4.0",
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "~5.9.3"
+  }
+}

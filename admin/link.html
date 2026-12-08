@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101116">
+  <title>One Finger Challenge</title>
+  <meta name="description" content="One Finger. One Chance. One Champion. Can you beat this score?">
+  <meta property="og:title" content="One Finger Challenge">
+  <meta property="og:description" content="One Finger. One Chance. One Champion. Can you beat this score?">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .hero { font-size: 44px; font-weight: 800; color: var(--accent); margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+    .tag { color: var(--secondary); font-weight: 600; letter-spacing: .02em; }
+    .stack { display: grid; gap: 10px; margin-top: 22px; }
+    .fine { font-size: 12.5px; color: var(--muted); margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <div class="center-screen">
+    <div class="card auth-card">
+      <div class="brand-mark">☝</div>
+      <div class="tag" id="kind">Friend challenge</div>
+      <h1 id="headline">One Finger Challenge</h1>
+      <div class="hero" id="score" hidden></div>
+      <p id="sub">One Finger. One Chance. One Champion.</p>
+      <div class="stack">
+        <a class="btn" id="open" href="#">Open in the app</a>
+        <a class="btn ghost" id="play" href="https://play.google.com/store/apps/details?id=com.gopinath.onefinger" rel="noopener">Get it on Google Play</a>
+      </div>
+      <p class="fine" id="fine">Opening the app… If nothing happens, install it from Google Play.</p>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var PKG = "com.gopinath.onefinger";
+      var GAMES = {
+        tap_rush: "Tap Rush", dont_touch_red: "Don't Touch Red", perfect_drop: "Perfect Drop", prism_hop: "Prism Hop",
+        reaction_master: "Reaction Master", stack_master: "Stack Master", ball_escape: "Ball Escape",
+        number_blitz: "Number Blitz", jump_or_die: "Jump or Die", last_second: "Last Second"
+      };
+      var parts = location.pathname.split("/").filter(Boolean);
+      var type = parts[0];
+      var id = (parts[1] || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 128);
+      var q = new URLSearchParams(location.search);
+      var $ = function (x) { return document.getElementById(x); };
+      var deep, intentPath;
+
+      if (type === "c" && id) {
+        var game = GAMES[q.get("g")] || "a game";
+        var score = parseInt(q.get("t") || "", 10);
+        var name = (q.get("n") || "A friend").slice(0, 32);
+        $("headline").textContent = name + " challenges you in " + game;
+        if (!isNaN(score)) { $("score").hidden = false; $("score").textContent = score.toLocaleString("en"); }
+        $("sub").textContent = "Same seed, same run. Beat this score with one finger.";
+        deep = "onefinger://challenge/" + id + location.search;
+        intentPath = "challenge/" + id + location.search;
+      } else if (type === "i" && id) {
+        $("kind").textContent = "Invite";
+        $("headline").textContent = "You're invited to One Finger Challenge";
+        $("sub").textContent = "Install the app and use code " + id.toUpperCase() + " to get a coin bonus after your first 3 games.";
+        deep = "onefinger://invite/" + id;
+        intentPath = "invite/" + id;
+      } else {
+        $("kind").textContent = "Arcade";
+        $("open").hidden = true;
+        $("fine").textContent = "10 one-finger mini-games, daily challenges and leaderboards.";
+        return;
+      }
+
+      var isAndroid = /Android/i.test(navigator.userAgent);
+      var fallback = "https://play.google.com/store/apps/details?id=" + PKG;
+      // Chrome on Android: intent:// falls back to Play when the app is missing.
+      var href = isAndroid
+        ? "intent://" + intentPath + "#Intent;scheme=onefinger;package=" + PKG + ";S.browser_fallback_url=" + encodeURIComponent(fallback) + ";end"
+        : deep;
+      $("open").href = href;
+      if (isAndroid) {
+        setTimeout(function () { location.href = href; }, 300);
+      } else {
+        $("fine").textContent = "Open this link on an Android phone to play.";
+      }
+    })();
+  </script>
+</body>
+</html>

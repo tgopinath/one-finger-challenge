@@ -1,0 +1,198 @@
+rules_version = '2';
+
+// One Finger Challenge — Firestore security rules (ARCHITECTURE §3, §6).
+// Server-owned data is written only by Cloud Functions (Admin SDK bypasses rules).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.get('admin', false) == true; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    function validUsername(name, lower) {
+      return name is string && name.matches('^[A-Za-z0-9_]{3,16}$') && lower == name.lower();
+    }
+    function optString(data, key, maxLen) {
+      return !(key in data) || data[key] == null || (data[key] is string && data[key].size() <= maxLen);
+    }
+    function validCountry(data) {
+      return !('countryCode' in data) || data.countryCode == null
+        || (data.countryCode is string && data.countryCode.matches('^([A-Z]{2})?$'));
+    }
+    function validAvatar(data) {
+      return !('avatarId' in data) || (data.avatarId is int && data.avatarId >= 0 && data.avatarId <= 23);
+    }
+    function validProfile(data) {
+      return validUsername(data.username, data.usernameLower)
+        && validAvatar(data)
+        && optString(data, 'avatarUrl', 500)
+        && optString(data, 'fcmToken', 4096)
+        && validCountry(data);
+    }
+
+    // Fields the owner may set. Everything else on users/{uid} is server-owned.
+    function ownerFields() {
+      return ['username', 'usernameLower', 'avatarId', 'avatarUrl', 'countryCode', 'fcmToken'];
+    }
+    // Identity fields written once, together with the profile, by the owner.
+    function identityFieldsOk(data) {
+      return data.uid == request.auth.uid
+        && data.createdAt == request.time
+        && (!('email' in data) || data.email == null
+            || ('email' in request.auth.token && data.email == request.auth.token.email));
+    }
+
+    // ---------------- users ----------------
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(ownerFields().concat(['uid', 'email', 'createdAt']))
+        && identityFieldsOk(request.resource.data)
+        && validProfile(request.resource.data);
+
+      // Normal profile edits, or completing a doc the server created first
+      // (e.g. submitScore stats before the profile was saved).
+      allow update: if isOwner(uid)
+        && validProfile(request.resource.data)
+        && (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(ownerFields())
+          || (
+            !('createdAt' in resource.data)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(ownerFields().concat(['uid', 'email', 'createdAt']))
+            && identityFieldsOk(request.resource.data)
+          )
+        );
+
+      allow delete: if false; // use the deleteAccount callable
+    }
+
+    // Public mirror of profile fields (written by the onUserWritten trigger).
+    match /profiles/{uid} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // ---------------- public catalogue ----------------
+    match /games/{gameId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /achievements/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /daily_challenges/{day} {
+      allow read: if signedIn();
+      allow write: if false; // adminUpsertDailyChallenge / rotateDailyChallenge
+    }
+    match /tournaments/{id} {
+      allow read: if signedIn();
+      allow write: if false; // adminUpsertTournament
+      match /entries/{uid} {
+        allow read: if signedIn();
+        allow write: if false;
+      }
+    }
+    match /leaderboards/{boardId} {
+      allow read: if signedIn();
+      allow write: if false;
+      match /entries/{uid} {
+        allow read: if signedIn();
+        allow write: if false;
+      }
+    }
+
+    // ---------------- server-owned per-user data ----------------
+    match /game_sessions/{id} {
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow write: if false;
+    }
+    match /scores/{id} {
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow write: if false;
+    }
+    match /transactions/{id} {
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow write: if false;
+    }
+    match /purchases/{id} {
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow write: if false;
+    }
+    match /user_achievements/{id} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /challenges/{id} {
+      allow read: if signedIn(); // needed to open a deep link before accepting
+      allow write: if false;
+    }
+
+    // ---------------- notifications ----------------
+    match /notifications/{id} {
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read is bool;
+      allow create, delete: if false;
+    }
+
+    // ---------------- friendships ----------------
+    match /friendships/{id} {
+      allow read: if (signedIn() && request.auth.uid in resource.data.participants) || isAdmin();
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['friendshipId', 'senderUid', 'receiverUid', 'status', 'createdAt', 'participants'])
+        && request.resource.data.senderUid == request.auth.uid
+        && request.resource.data.receiverUid is string
+        && request.resource.data.receiverUid != request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && (!('friendshipId' in request.resource.data) || request.resource.data.friendshipId == id)
+        && request.resource.data.participants == [request.resource.data.senderUid, request.resource.data.receiverUid]
+        && exists(/databases/$(database)/documents/profiles/$(request.resource.data.receiverUid));
+
+      allow update: if signedIn()
+        && resource.data.receiverUid == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.status in ['accepted', 'declined']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'respondedAt'])
+        && (!('respondedAt' in request.resource.data) || request.resource.data.respondedAt == request.time);
+
+      allow delete: if signedIn() && request.auth.uid in resource.data.participants;
+    }
+
+    // ---------------- admin-only ----------------
+    match /admin_stats/{day} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /admin_audit/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /rate_limits/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /referrals/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /referral_codes/{code} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /referral_counters/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Admins may read anything for the dashboard; nothing else is open.
+    match /{document=**} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+  }
+}
