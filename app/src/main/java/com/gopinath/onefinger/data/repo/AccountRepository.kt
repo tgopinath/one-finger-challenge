@@ -132,16 +132,6 @@ class AccountRepository(
         return coins to streak
     }
 
-    suspend fun grantRewardedCoins(nonce: String): Int {
-        val today = Periods.utcToday().toString()
-        val ads = store.current.ads
-        val used = if (ads.rewardedDay == today) ads.rewardedToday else 0
-        if (used >= MAX_REWARDED_PER_DAY) throw IllegalStateException("Daily ad reward limit reached")
-        val coins = if (backend.available && online.value) backend.grantRewardedCoins(nonce) else REWARDED_COINS
-        store.update { it.copy(ads = it.ads.copy(rewardedDay = today, rewardedToday = used + 1), profile = it.profile.copy(coins = it.profile.coins + coins)) }
-        return coins
-    }
-
     /** Cosmetic shop: themes cost coins and never affect gameplay. */
     suspend fun buyTheme(theme: String, price: Int) {
         val s = store.current
@@ -174,8 +164,6 @@ class AccountRepository(
 
     companion object {
         const val AVATARS = 24
-        const val MAX_REWARDED_PER_DAY = 10
-        const val REWARDED_COINS = 25
         val USERNAME = Regex("[A-Za-z0-9_]{3,16}")
         private val ADJ = listOf("Swift", "Neon", "Lucky", "Rapid", "Quiet", "Brave", "Pixel", "Turbo", "Cosmic", "Clever", "Sharp", "Lunar")
         private val NOUN = listOf("Tap", "Fox", "Comet", "Falcon", "Ninja", "Spark", "Tiger", "Pulse", "Rocket", "Otter", "Volt", "Echo")

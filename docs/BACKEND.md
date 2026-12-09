@@ -82,13 +82,6 @@ Renewals and cancellations are picked up by `refreshPremium` (daily, 01:30 UTC).
 re-verifies users whose `premiumUntil` has passed. For instant updates, add Real-time
 Developer Notifications (Pub/Sub) later. They are not wired up yet.
 
-### Rewarded ads
-
-`grantRewardedCoins` trusts the client's `adNonce` and enforces the caps: 10 a day, one
-grant per nonce. Before scaling, switch to AdMob server-side verification. Add an
-`onRequest` endpoint that verifies the SSV signature, then have the app stop calling the
-callable.
-
 ## 3. Admin access
 
 ```bash
@@ -199,7 +192,6 @@ Callables throw `HttpsError` with `details.reason` set where the app needs to br
 | `resource-exhausted` | `rate_limited` (+`retryAfterMs`) | startSession |
 | `already-exists` | `already_claimed` | claimDailyReward |
 | `failed-precondition` | `no_validated_session` | claimDailyReward |
-| `already-exists` / `resource-exhausted` | `duplicate_nonce` / `daily_ad_limit` | grantRewardedCoins |
 | `failed-precondition` | `invalid_code`, `self_referral`, `already_referred`, `account_too_old`, `circular_referral`, `referrer_banned`, `no_profile` | redeemReferral |
 | `failed-precondition` / `resource-exhausted` | `session_not_validated`, `continued_run` / `too_many_open_challenges` | createChallenge |
 | `failed-precondition` | `own_challenge`, `challenge_expired`, `challenge_closed`, `challenge_taken` | acceptChallenge |

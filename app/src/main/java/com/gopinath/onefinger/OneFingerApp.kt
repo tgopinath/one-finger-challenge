@@ -12,7 +12,6 @@ import com.gopinath.onefinger.data.remote.OfflineBackend
 import com.gopinath.onefinger.data.repo.AccountRepository
 import com.gopinath.onefinger.data.repo.GameRepository
 import com.gopinath.onefinger.data.repo.LeaderboardRepository
-import com.gopinath.onefinger.monetization.AdsManager
 import com.gopinath.onefinger.monetization.BillingManager
 import com.gopinath.onefinger.notifications.Notifications
 import com.google.firebase.analytics.FirebaseAnalytics
@@ -33,7 +32,6 @@ class AppContainer(app: Application) {
     val leaderboards = LeaderboardRepository(store, backend, connectivity.online)
     val sound = SoundEngine(app, scope)
     val haptics = Haptics(app)
-    val ads = AdsManager(app)
     val billing = BillingManager(app) { productId, token -> account.verifyPurchase(productId, token) }
     val analytics = Analytics(app)
 }

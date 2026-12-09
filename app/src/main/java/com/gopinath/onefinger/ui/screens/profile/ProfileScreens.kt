@@ -33,7 +33,6 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.MilitaryTech
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.SmartDisplay
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material.icons.rounded.TrackChanges
@@ -326,8 +325,6 @@ fun SettingsScreen(c: AppContainer, onBack: () -> Unit, onSignedOut: () -> Unit)
             Link("Language", Locale.getDefault().displayLanguage) {
                 context.startActivity(Intent(android.provider.Settings.ACTION_APP_LOCALE_SETTINGS, Uri.parse("package:" + context.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
-            val activity = context as? Activity
-            if (activity != null && c.ads.privacyOptionsRequired(activity)) Link("Ad privacy choices", null) { c.ads.showPrivacyOptions(activity) }
             Link("Privacy policy", null) { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.PRIVACY_URL))) }
             Link("Terms and conditions", null) { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.TERMS_URL))) }
             SectionHeader("Account")
@@ -374,13 +371,12 @@ private fun Link(label: String, detail: String?, danger: Boolean = false, onClic
     }
 }
 
-/** Premium subscription, cosmetic themes and rewarded coins. */
+/** Premium subscription and cosmetic themes. */
 @Composable
 fun ShopScreen(c: AppContainer, onBack: () -> Unit) {
     val s by c.store.state.collectAsState()
     val product by c.billing.product.collectAsState()
     val status by c.billing.status.collectAsState()
-    val rewardedReady by c.ads.rewardedReady.collectAsState()
     val context = LocalContext.current
     val activity = context as? Activity
     val scope = rememberCoroutineScope()
@@ -395,7 +391,7 @@ fun ShopScreen(c: AppContainer, onBack: () -> Unit) {
                     Pill("Premium", Palette.Accent, filled = true)
                     Spacer(Modifier.height(8.dp))
                     Text(if (s.profile.premium) "You're Premium" else "Go Premium", style = MaterialTheme.typography.headlineMedium, color = Color.White)
-                    listOf("No ads, ever", "Exclusive themes and avatars", "Advanced personal statistics", "Exclusive cosmetic rewards").forEach {
+                    listOf("Exclusive themes and avatars", "Advanced personal statistics", "Exclusive cosmetic rewards").forEach {
                         Text("✓  $it", style = MaterialTheme.typography.bodyMedium, color = Color.White)
                     }
                     Text("Premium never changes scores or rankings.", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.7f), modifier = Modifier.padding(top = 6.dp))
@@ -417,22 +413,6 @@ fun ShopScreen(c: AppContainer, onBack: () -> Unit) {
                 }
             }
             status?.let { Banner(it) }
-            Card(Modifier.fillMaxWidth()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.SmartDisplay, null, tint = Palette.Accent)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("Free coins", style = MaterialTheme.typography.titleMedium)
-                        Text("Watch a short ad for ${AccountRepository.REWARDED_COINS} coins (up to ${AccountRepository.MAX_REWARDED_PER_DAY} a day).", style = MaterialTheme.typography.bodySmall, color = Palette.TextMuted)
-                    }
-                    GhostButton("Watch", {
-                        if (activity != null) scope.launch {
-                            val nonce = c.ads.showRewarded(activity)
-                            msg = if (nonce == null) "Ad not completed" else runCatching { c.account.grantRewardedCoins(nonce) }.fold({ "+$it coins" }, { it.message })
-                        }
-                    }, enabled = rewardedReady)
-                }
-            }
             msg?.let { Banner(it, color = Palette.Accent) }
             SectionHeader("Themes")
             themes.forEach { (theme, price) ->

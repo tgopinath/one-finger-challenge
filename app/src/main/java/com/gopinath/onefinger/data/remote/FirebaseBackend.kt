@@ -195,7 +195,6 @@ class FirebaseBackend : Backend {
         return ((r["coins"] as Number).toInt()) to ((r["streakDays"] as Number).toInt())
     }
 
-    override suspend fun grantRewardedCoins(adNonce: String): Int = (call("grantRewardedCoins", mapOf("adNonce" to adNonce))["coins"] as Number).toInt()
 
     override suspend fun redeemReferral(code: String) { call("redeemReferral", mapOf("code" to code)) }
 

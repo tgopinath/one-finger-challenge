@@ -32,7 +32,6 @@ Status: [x] done and verified · [~] built, needs real accounts/devices to verif
 - [ ] Push notifications (FCM) with per-type toggles
 
 ## Phase 5 — Monetization
-- [ ] AdMob + UMP consent, interstitial frequency caps, rewarded coins/continue
 - [ ] Play Billing subscription + server verification
 
 ## Phase 6 — Admin
@@ -42,5 +41,5 @@ Status: [x] done and verified · [~] built, needs real accounts/devices to verif
 - [ ] Unit tests: every game's scoring, difficulty, collision, timer, reaction, PB, ranking, validation, daily rules, auth, purchases
 - [ ] Functions tests
 - [ ] Debug APK + release AAB configuration, R8 rules
-- [ ] SETUP.md (Firebase, AdMob, Play Console, signing, deploy)
+- [ ] SETUP.md (Firebase, Play Console, signing, deploy)
 - [ ] Device matrix (needs your devices / Firebase Test Lab)

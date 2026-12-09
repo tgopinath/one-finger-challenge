@@ -2,10 +2,8 @@ package com.gopinath.onefinger.domain
 
 import com.gopinath.onefinger.core.engine.GameId
 import com.gopinath.onefinger.core.engine.GameMode
-import com.gopinath.onefinger.data.model.AdCounters
 import com.gopinath.onefinger.data.repo.AccountRepository
 import com.gopinath.onefinger.data.repo.ChallengeLinks
-import com.gopinath.onefinger.monetization.AdPolicy
 import com.gopinath.onefinger.monetization.Entitlement
 import com.android.billingclient.api.Purchase
 import org.junit.Assert.assertEquals
@@ -155,30 +153,6 @@ class ChallengeLinksTest {
 }
 
 class MonetizationRulesTest {
-    @Test fun interstitialFrequencyCaps() {
-        var c = AdCounters()
-        val now = 10_000_000L
-        repeat(2) { c = AdPolicy.onRunFinished(c) }
-        assertFalse(AdPolicy.shouldShowInterstitial(c, now, premium = false, competitiveFlow = false))
-        c = AdPolicy.onRunFinished(c)
-        assertTrue(AdPolicy.shouldShowInterstitial(c, now, premium = false, competitiveFlow = false))
-        assertFalse(AdPolicy.shouldShowInterstitial(c, now, premium = true, competitiveFlow = false))
-        assertFalse(AdPolicy.shouldShowInterstitial(c, now, premium = false, competitiveFlow = true))
-        c = AdPolicy.onInterstitialShown(c, now)
-        repeat(3) { c = AdPolicy.onRunFinished(c) }
-        assertFalse(AdPolicy.shouldShowInterstitial(c, now + 60_000, false, false)) // 4-minute gap
-        assertTrue(AdPolicy.shouldShowInterstitial(c, now + AdPolicy.MIN_GAP_MS, false, false))
-    }
-
-    @Test fun quickRetriesGetAGracePeriod() {
-        var c = AdCounters(runsSinceInterstitial = 5)
-        c = AdPolicy.onRetry(c, msOnGameOver = 3_000)
-        assertFalse(AdPolicy.shouldShowInterstitial(c, Long.MAX_VALUE, false, false))
-        c = AdPolicy.consumeGrace(c); c = AdPolicy.consumeGrace(c)
-        assertTrue(AdPolicy.shouldShowInterstitial(c, Long.MAX_VALUE, false, false))
-        assertEquals(0, AdPolicy.onRetry(AdCounters(), 20_000).quickRetries)
-    }
-
     @Test fun entitlementAndPurchaseValidation() {
         assertTrue(Entitlement.isPremium("active", 0, 5))
         assertTrue(Entitlement.isPremium("grace", 10, 5))

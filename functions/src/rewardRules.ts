@@ -1,5 +1,5 @@
 /**
- * Pure reward rules: daily streak, daily reward amount, rewarded-ad cap and referral
+ * Pure reward rules: daily streak, daily reward amount and referral
  * eligibility. No Firebase imports.
  */
 import { REWARDS } from "./constants";
@@ -38,17 +38,6 @@ export function computeDailyClaim(input: {
 export function dailyRewardCoins(streakDays: number): number {
   const days = Math.max(1, Math.floor(streakDays));
   return Math.min(REWARDS.dailyMax, REWARDS.dailyBase + REWARDS.dailyPerStreakDay * (days - 1));
-}
-
-/** Rewarded-ad counter for one UTC day. */
-export function rewardedAdDecision(
-  state: { day: string; count: number } | null,
-  todayKey: string,
-  max: number = REWARDS.rewardedAdDailyMax,
-): { allowed: boolean; next: { day: string; count: number } } {
-  const count = state && state.day === todayKey ? state.count : 0;
-  if (count >= max) return { allowed: false, next: { day: todayKey, count } };
-  return { allowed: true, next: { day: todayKey, count: count + 1 } };
 }
 
 export type ReferralRedeemReason =

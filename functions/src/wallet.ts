@@ -8,7 +8,6 @@ import { db } from "./common";
 export type TransactionType =
   | "daily_reward"
   | "streak"
-  | "rewarded_ad"
   | "referral"
   | "achievement"
   | "purchase"

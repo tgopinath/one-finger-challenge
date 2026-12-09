@@ -55,7 +55,6 @@ interface Backend {
     suspend fun acceptChallenge(challengeId: String): ChallengeInfo
 
     suspend fun claimDailyReward(): Pair<Int, Int>
-    suspend fun grantRewardedCoins(adNonce: String): Int
     suspend fun redeemReferral(code: String)
     suspend fun verifyPurchase(productId: String, purchaseToken: String): Pair<String, Long>
 
@@ -88,7 +87,6 @@ class OfflineBackend : Backend {
     override suspend fun createChallenge(gameKey: String, sessionId: String): Pair<String, String> = no()
     override suspend fun acceptChallenge(challengeId: String): ChallengeInfo = no()
     override suspend fun claimDailyReward(): Pair<Int, Int> = no()
-    override suspend fun grantRewardedCoins(adNonce: String): Int = no()
     override suspend fun redeemReferral(code: String) = no()
     override suspend fun verifyPurchase(productId: String, purchaseToken: String): Pair<String, Long> = no()
     override suspend fun loadDailySeed(date: String): Long? = null

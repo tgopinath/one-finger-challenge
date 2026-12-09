@@ -1,9 +1,9 @@
 /**
- * claimDailyReward, grantRewardedCoins, redeemReferral (+ referral payout).
+ * claimDailyReward, redeemReferral (+ referral payout).
  */
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
-import { db, str, userCallable } from "./common";
+import { db, userCallable } from "./common";
 import { REWARDS } from "./constants";
 import { dayKey, monthKey } from "./periods";
 import { notifyUser } from "./notify";
@@ -12,7 +12,6 @@ import {
   computeDailyClaim,
   normalizeReferralCode,
   referralPayoutDecision,
-  rewardedAdDecision,
 } from "./rewardRules";
 import { txnRef, writeGrant } from "./wallet";
 
@@ -40,26 +39,6 @@ export const claimDailyReward = userCallable<Record<string, never>, { coins: num
     }
     tx.set(userRef, { streakDays: outcome.streakDays, lastRewardDay: today }, { merge: true });
     return { coins: outcome.coins, streakDays: outcome.streakDays };
-  });
-});
-
-const NONCE_PATTERN = /^[A-Za-z0-9_-]{8,128}$/;
-
-export const grantRewardedCoins = userCallable<{ adNonce: string }, { coins: number }>(async (data, uid) => {
-  const nonce = str(data.adNonce, "adNonce", { pattern: NONCE_PATTERN });
-  const counterRef = db().collection("rate_limits").doc(`${uid}_ads`);
-  const rowRef = txnRef(`ad_${uid}_${nonce}`);
-  return db().runTransaction(async (tx) => {
-    const today = dayKey(Date.now());
-    const [counter, row] = await Promise.all([tx.get(counterRef), tx.get(rowRef)]);
-    if (row.exists) throw new HttpsError("already-exists", "This ad reward was already granted.", { reason: "duplicate_nonce" });
-    const d = rewardedAdDecision(counter.exists ? { day: String(counter.get("day")), count: Number(counter.get("count")) } : null, today);
-    if (!d.allowed) {
-      throw new HttpsError("resource-exhausted", "Daily ad reward limit reached.", { reason: "daily_ad_limit" });
-    }
-    tx.set(counterRef, d.next);
-    writeGrant(tx, { uid, amount: REWARDS.rewardedAdCoins, type: "rewarded_ad", referenceId: nonce, ref: rowRef });
-    return { coins: REWARDS.rewardedAdCoins };
   });
 });
 

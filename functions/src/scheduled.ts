@@ -83,13 +83,12 @@ export async function computeAdminStats(nowMs: number) {
     .aggregate({ sum: AggregateField.sum("priceMicros") })
     .get();
 
-  const [total, dau, mau, newUsers, premiumActive, adRewards, retentionD1, retentionD7] = await Promise.all([
+  const [total, dau, mau, newUsers, premiumActive, retentionD1, retentionD7] = await Promise.all([
     countOf(users),
     countOf(users.where("lastPlayedDay", "==", today)),
     countOf(users.where("lastPlayedDay", ">=", addDays(today, -29))),
     countOf(users.where("createdAt", ">=", dayStart)),
     countOf(users.where("premiumStatus", "in", ["active", "grace"])),
-    countOf(db().collection("transactions").where("type", "==", "rewarded_ad").where("createdAt", ">=", dayStart)),
     retention(1),
     retention(7),
   ]);
@@ -104,7 +103,6 @@ export async function computeAdminStats(nowMs: number) {
     avgSessionMs: Math.round(sessionsAgg.data().avg ?? 0),
     retentionD1,
     retentionD7,
-    adRewards,
     premiumActive,
     revenueMicros: revenueAgg.data().sum ?? 0,
   };

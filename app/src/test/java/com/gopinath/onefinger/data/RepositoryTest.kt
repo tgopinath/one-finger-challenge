@@ -69,7 +69,6 @@ private class FakeBackend : Backend {
     override suspend fun createChallenge(gameKey: String, sessionId: String) = "srv-ch" to "link"
     override suspend fun acceptChallenge(challengeId: String) = ChallengeInfo(challengeId, "tap_rush", "friend", 555L, 300, "Server Friend")
     override suspend fun claimDailyReward() = 25 to 2
-    override suspend fun grantRewardedCoins(adNonce: String) = 25
     override suspend fun redeemReferral(code: String) = Unit
     override suspend fun verifyPurchase(productId: String, purchaseToken: String) = (if (purchaseToken == "valid") "active" else "none") to 0L
     override suspend fun loadDailySeed(date: String): Long? = null
@@ -202,11 +201,5 @@ class RepositoryTest {
         assertEquals(20, coins)
         assertEquals(before + 20, store.current.profile.coins)
         assertTrue(runCatching { account.claimDailyReward() }.isFailure)
-    }
-
-    @Test fun rewardedCoinsAreCappedPerDay() = runBlocking {
-        val account = AccountRepository(store, OfflineBackend(), online)
-        repeat(AccountRepository.MAX_REWARDED_PER_DAY) { account.grantRewardedCoins("n$it") }
-        assertTrue(runCatching { account.grantRewardedCoins("extra") }.isFailure)
     }
 }

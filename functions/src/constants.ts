@@ -78,8 +78,6 @@ export const REWARDS = {
   dailyBase: 20,
   dailyPerStreakDay: 5,
   dailyMax: 60,
-  rewardedAdCoins: 25,
-  rewardedAdDailyMax: 10,
   referralCoins: 100,
   referralRequiredSessions: 3,
   referralMaxPerReferrerPerMonth: 20,

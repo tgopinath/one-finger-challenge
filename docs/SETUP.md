@@ -13,7 +13,7 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 Without `app/google-services.json` the app builds in **local mode**: all 10 games, modes,
 personal bests, streaks, achievements, offline friend-challenge links, sharing and the shop
 work; global leaderboards, accounts, friends, tournaments, server rewards and purchases show
-an "online features are off in this build" state. Debug builds use Google's AdMob test ids.
+an "online features are off in this build" state.
 
 ## 2. Turn on online features (Firebase)
 
@@ -41,9 +41,6 @@ release.storeFile=/absolute/path/onefinger-upload.jks
 release.storePassword=…
 release.keyAlias=onefinger
 release.keyPassword=…
-onefinger.admobAppId=ca-app-pub-XXXX~YYYY
-onefinger.admobInterstitialId=ca-app-pub-XXXX/IIII
-onefinger.admobRewardedId=ca-app-pub-XXXX/RRRR
 onefinger.linkHost=onefinger.baniantreee.com
 onefinger.privacyUrl=https://onefinger.baniantreee.com/privacy
 onefinger.termsUrl=https://onefinger.baniantreee.com/terms
@@ -55,8 +52,7 @@ keytool -genkey -v -keystore onefinger-upload.jks -keyalg RSA -keysize 4096 -val
 ./gradlew :app:assembleRelease   # app/build/outputs/apk/release/app-release.apk
 ```
 
-Release builds are minified with R8 (`app/proguard-rules.pro`). If the AdMob ids are blank the
-release build simply shows no ads.
+Release builds are minified with R8 (`app/proguard-rules.pro`).
 
 ## 4. Google Play Console
 
@@ -65,23 +61,17 @@ release build simply shows no ads.
   **`yearly`** (ids containing "year" are labelled Yearly in the app).
 - Link a Google Cloud service account with *View financial data* + *Manage orders* so the
   `verifyPurchase` function can call the Play Developer API (`docs/BACKEND.md` §2).
-- Data safety: the app collects user ID, username, country, game activity, device ids (ads,
-  analytics, crash logs) and email when the player signs in.
+- Data safety: the app collects user ID, username, country, game activity, device ids
+  (analytics, crash logs) and email when the player signs in.
 - Content rating: no gambling, no real-money prizes; coins are cosmetic only.
 
-## 5. AdMob
-
-Create an app + one interstitial and one rewarded unit, then fill the ids above. Set up the
-GDPR/US-state consent messages in AdMob → Privacy & messaging; the app shows them through
-Google UMP and exposes "Ad privacy choices" in Settings when required.
-
-## 6. Links
+## 5. Links
 
 `onefinger.linkHost` must serve the landing page from `admin/link.html` (Firebase Hosting
 rewrites `/c/**` and `/i/**`) and `/.well-known/assetlinks.json` with your release SHA-256 so
 links open the app directly. The privacy policy and terms URLs must point at your own pages.
 
-## 7. Device testing checklist
+## 6. Device testing checklist
 
 Not yet run on hardware; do these on a low-end phone, a mid-range phone and a tablet:
 
