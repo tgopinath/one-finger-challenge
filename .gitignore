@@ -36,3 +36,4 @@ service-account*.json
 google-services.json
 GoogleService-Info.plist
 secrets.properties
+firebase-debug.log

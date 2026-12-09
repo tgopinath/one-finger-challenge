@@ -84,15 +84,6 @@ data class SentChallenge(
 )
 
 @Serializable
-data class AdCounters(
-    val runsSinceInterstitial: Int = 0,
-    val lastInterstitialAt: Long = 0,
-    val quickRetries: Int = 0,
-    val rewardedToday: Int = 0,
-    val rewardedDay: String = "",
-)
-
-@Serializable
 data class LocalState(
     val onboarded: Boolean = false,
     val authChosen: Boolean = false,
@@ -115,7 +106,6 @@ data class LocalState(
     val received: List<ReceivedChallenge> = emptyList(),
     val sent: List<SentChallenge> = emptyList(),
     val ownedThemes: Set<String> = setOf("default"),
-    val ads: AdCounters = AdCounters(),
     val referredBy: String? = null,
 ) {
     fun best(game: String, mode: String): Int? = bests["$game|$mode"]

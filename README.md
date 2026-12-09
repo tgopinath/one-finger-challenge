@@ -3,8 +3,8 @@
 > One Finger. One Chance. One Champion.
 
 A one-finger arcade platform for Android: 10 original mini-games, six modes, global
-leaderboards, daily challenges, friend challenges, tournaments, achievements, ads and a premium
-subscription.
+leaderboards, daily challenges, friend challenges, tournaments, achievements and a premium
+subscription. The app shows no ads.
 
 | Part | Where | Stack |
 |------|-------|-------|

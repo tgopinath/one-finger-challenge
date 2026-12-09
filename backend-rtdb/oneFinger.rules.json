@@ -1,0 +1,70 @@
+{
+  ".read": false,
+  ".write": false,
+  "profiles": {
+    ".read": "auth != null",
+    ".indexOn": [
+      "usernameLower"
+    ],
+    "$uid": {
+      ".write": "auth != null && auth.uid == $uid",
+      ".validate": "newData.hasChildren(['username', 'usernameLower', 'avatarId', 'countryCode']) && newData.child('username').val().matches(/^[A-Za-z0-9_]{3,16}$/) && newData.child('usernameLower').val() == newData.child('username').val().toLowerCase() && newData.child('avatarId').isNumber() && newData.child('avatarId').val() >= 0 && newData.child('avatarId').val() <= 23 && newData.child('countryCode').isString() && newData.child('countryCode').val().matches(/^([A-Z]{2})?$/)"
+    }
+  },
+  "boards": {
+    ".read": "auth != null",
+    "$boardId": {
+      ".indexOn": [
+        "score",
+        "countryCode"
+      ],
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.hasChildren(['score', 'durationMs', 'achievedAt', 'username', 'avatarId', 'countryCode']) && $boardId.matches(/^(tap_rush|dont_touch_red|perfect_drop|prism_hop|reaction_master|stack_master|ball_escape|number_blitz|jump_or_die|last_second)__(classic|time_attack_30|time_attack_60|endless|daily|tournament)__(daily__[0-9]{4}-[0-9]{2}-[0-9]{2}|weekly__[0-9]{4}-W[0-9]{2}|monthly__[0-9]{4}-[0-9]{2}|alltime__all)$/) && newData.child('score').val() >= 0 && (!data.exists() || newData.child('score').val() > data.child('score').val()) && newData.child('achievedAt').val() == now && newData.child('durationMs').val() <= 3600000 && (($boardId.beginsWith('tap_rush__') && newData.child('durationMs').val() >= 3000 && newData.child('score').val() <= 50 + 60 * newData.child('durationMs').val() / 1000 && newData.child('score').val() <= 1000000 && (!($boardId.contains('__classic__') || $boardId.contains('__daily__') || $boardId.contains('__tournament__')) || newData.child('score').val() <= 6000)) || ($boardId.beginsWith('dont_touch_red__') && newData.child('durationMs').val() >= 1500 && newData.child('score').val() <= 50 + 8 * newData.child('durationMs').val() / 1000 && newData.child('score').val() <= 100000) || ($boardId.beginsWith('perfect_drop__') && newData.child('durationMs').val() >= 1000 && newData.child('score').val() <= 50 + 12 * newData.child('durationMs').val() / 1000 && newData.child('score').val() <= 100000) || ($boardId.beginsWith('prism_hop__') && newData.child('durationMs').val() >= 1000 && newData.child('score').val() <= 50 + 4 * newData.child('durationMs').val() / 1000 && newData.child('score').val() <= 100000) || ($boardId.beginsWith('reaction_master__') && newData.child('durationMs').val() >= 2500 && (newData.child('score').val() <= 1000 || newData.child('score').val() <= 1000 * newData.child('durationMs').val() / 1400) && newData.child('score').val() <= 1000000 && (!($boardId.contains('__classic__') || $boardId.contains('__daily__') || $boardId.contains('__tournament__')) || newData.child('score').val() <= 5000)) || ($boardId.beginsWith('stack_master__') && newData.child('durationMs').val() >= 1000 && newData.child('score').val() <= 50 + 14 * newData.child('durationMs').val() / 1000 && newData.child('score').val() <= 100000) || ($boardId.beginsWith('ball_escape__') && newData.child('durationMs').val() >= 1000 && newData.child('score').val() <= 50 + 40 * newData.child('durationMs').val() / 1000 && newData.child('score').val() <= 1000000) || ($boardId.beginsWith('number_blitz__') && newData.child('durationMs').val() >= 2000 && newData.child('score').val() <= 50 + 90 * newData.child('durationMs').val() / 1000 && newData.child('score').val() <= 100000) || ($boardId.beginsWith('jump_or_die__') && newData.child('durationMs').val() >= 1000 && newData.child('score').val() <= 50 + 30 * newData.child('durationMs').val() / 1000 && newData.child('score').val() <= 1000000) || ($boardId.beginsWith('last_second__') && newData.child('durationMs').val() >= 9000 && (newData.child('score').val() <= 1000 || newData.child('score').val() <= 1000 * newData.child('durationMs').val() / 2000) && newData.child('score').val() <= 1000000 && (!($boardId.contains('__classic__') || $boardId.contains('__daily__') || $boardId.contains('__tournament__')) || newData.child('score').val() <= 3000)))",
+        "username": {
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_]{3,16}$/)"
+        },
+        "avatarId": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 23"
+        },
+        "countryCode": {
+          ".validate": "newData.isString() && newData.val().matches(/^([A-Z]{2})?$/)"
+        },
+        "score": {
+          ".validate": "newData.isNumber()"
+        },
+        "durationMs": {
+          ".validate": "newData.isNumber()"
+        },
+        "achievedAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  },
+  "userBoards": {
+    "$uid": {
+      ".read": "auth != null && auth.uid == $uid",
+      ".write": "auth != null && auth.uid == $uid",
+      "$boardId": {
+        ".validate": "newData.val() == true && $boardId.matches(/^(tap_rush|dont_touch_red|perfect_drop|prism_hop|reaction_master|stack_master|ball_escape|number_blitz|jump_or_die|last_second)__(classic|time_attack_30|time_attack_60|endless|daily|tournament)__(daily__[0-9]{4}-[0-9]{2}-[0-9]{2}|weekly__[0-9]{4}-W[0-9]{2}|monthly__[0-9]{4}-[0-9]{2}|alltime__all)$/)"
+      }
+    }
+  },
+  "friends": {
+    "$uid": {
+      ".read": "auth != null && auth.uid == $uid",
+      "$other": {
+        ".write": "auth != null && (auth.uid == $uid || auth.uid == $other) && $uid != $other",
+        ".validate": "(newData.child('status').val() == 'pending' && !data.exists() && newData.child('incoming').val() == (auth.uid != $uid)) || (newData.child('status').val() == 'accepted' && data.exists() && data.child('incoming').val() == (auth.uid == $uid))"
+      }
+    }
+  },
+  "tournaments": {
+    ".read": "auth != null",
+    ".write": false
+  }
+}

@@ -36,6 +36,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** Scriptable backend for repository tests. */
 private class FakeBackend : Backend {
@@ -69,7 +70,6 @@ private class FakeBackend : Backend {
     override suspend fun createChallenge(gameKey: String, sessionId: String) = "srv-ch" to "link"
     override suspend fun acceptChallenge(challengeId: String) = ChallengeInfo(challengeId, "tap_rush", "friend", 555L, 300, "Server Friend")
     override suspend fun claimDailyReward() = 25 to 2
-    override suspend fun grantRewardedCoins(adNonce: String) = 25
     override suspend fun redeemReferral(code: String) = Unit
     override suspend fun verifyPurchase(productId: String, purchaseToken: String) = (if (purchaseToken == "valid") "active" else "none") to 0L
     override suspend fun loadDailySeed(date: String): Long? = null
@@ -81,7 +81,9 @@ private class FakeBackend : Backend {
     override suspend fun respondFriend(friendshipId: String, accept: Boolean) = Unit
 }
 
+// A plain Application: these tests use fakes and must not start Firebase or the real app container.
 @RunWith(RobolectricTestRunner::class)
+@Config(application = android.app.Application::class)
 class RepositoryTest {
     private lateinit var store: LocalStore
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
@@ -202,11 +204,5 @@ class RepositoryTest {
         assertEquals(20, coins)
         assertEquals(before + 20, store.current.profile.coins)
         assertTrue(runCatching { account.claimDailyReward() }.isFailure)
-    }
-
-    @Test fun rewardedCoinsAreCappedPerDay() = runBlocking {
-        val account = AccountRepository(store, OfflineBackend(), online)
-        repeat(AccountRepository.MAX_REWARDED_PER_DAY) { account.grantRewardedCoins("n$it") }
-        assertTrue(runCatching { account.grantRewardedCoins("extra") }.isFailure)
     }
 }

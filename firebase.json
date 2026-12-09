@@ -1,12 +1,15 @@
 {
-  "firestore": {
-    "rules": "firestore.rules",
-    "indexes": "firestore.indexes.json"
-  },
+  "firestore": [
+    {
+      "database": "onefinger",
+      "rules": "firestore.rules",
+      "indexes": "firestore.indexes.json"
+    }
+  ],
   "functions": [
     {
       "source": "functions",
-      "codebase": "default",
+      "codebase": "onefinger",
       "runtime": "nodejs22",
       "ignore": [
         "node_modules",
@@ -86,7 +89,8 @@
         "source": "/i/**",
         "destination": "/link.html"
       }
-    ]
+    ],
+    "site": "onefinger-challenge"
   },
   "emulators": {
     "auth": {

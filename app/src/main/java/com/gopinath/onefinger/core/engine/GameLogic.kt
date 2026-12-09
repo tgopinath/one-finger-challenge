@@ -94,7 +94,7 @@ interface GameLogic {
     fun drainEvents(): List<GameEvent>
     fun result(): RunResult
 
-    /** True when a rewarded continue is fair for this run (single-player, not yet continued). */
+    /** True when a continue is fair for this run (single-player, not yet continued). */
     val canContinue: Boolean
     fun continueRun()
 }

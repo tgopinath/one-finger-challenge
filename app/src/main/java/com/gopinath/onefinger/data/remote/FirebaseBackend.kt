@@ -26,7 +26,8 @@ import kotlinx.coroutines.withTimeout
 /** Firebase implementation. Official scores and boards are only ever written by Cloud Functions. */
 class FirebaseBackend : Backend {
     private val auth = FirebaseAuth.getInstance()
-    private val db = FirebaseFirestore.getInstance()
+    // The game has its own named database inside the shared gopinath-apps project.
+    private val db = FirebaseFirestore.getInstance(DATABASE)
     private val functions = FirebaseFunctions.getInstance(BuildConfig.FUNCTIONS_REGION)
 
     override val available = true
@@ -195,8 +196,6 @@ class FirebaseBackend : Backend {
         return ((r["coins"] as Number).toInt()) to ((r["streakDays"] as Number).toInt())
     }
 
-    override suspend fun grantRewardedCoins(adNonce: String): Int = (call("grantRewardedCoins", mapOf("adNonce" to adNonce))["coins"] as Number).toInt()
-
     override suspend fun redeemReferral(code: String) { call("redeemReferral", mapOf("code" to code)) }
 
     override suspend fun verifyPurchase(productId: String, purchaseToken: String): Pair<String, Long> {
@@ -270,6 +269,7 @@ class FirebaseBackend : Backend {
     }
 
     companion object {
+        const val DATABASE = "onefinger"
         const val PAGE = 50
         const val TIMEOUT_MS = 8_000L
     }

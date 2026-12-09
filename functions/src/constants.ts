@@ -78,8 +78,6 @@ export const REWARDS = {
   dailyBase: 20,
   dailyPerStreakDay: 5,
   dailyMax: 60,
-  rewardedAdCoins: 25,
-  rewardedAdDailyMax: 10,
   referralCoins: 100,
   referralRequiredSessions: 3,
   referralMaxPerReferrerPerMonth: 20,
@@ -114,3 +112,6 @@ export const ACHIEVEMENT_IDS = [
   "WINNING_STREAK",
 ] as const;
 export type AchievementId = (typeof ACHIEVEMENT_IDS)[number];
+
+/** The game uses its own named Firestore database inside the shared gopinath-apps project. */
+export const DATABASE = "onefinger";

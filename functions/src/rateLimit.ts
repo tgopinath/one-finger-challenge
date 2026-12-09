@@ -2,6 +2,7 @@
  * Fixed-window rate limiting stored in `rate_limits/{key}` ({windowStart, count}).
  */
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
+import { DATABASE } from "./constants";
 import { HttpsError } from "firebase-functions/v2/https";
 
 export interface WindowState {
@@ -36,7 +37,7 @@ export function rateLimitDecision(
  * limit is reached.
  */
 export async function consumeRateLimit(key: string, limit: number, windowMs: number, nowMs = Date.now()): Promise<void> {
-  const db = getFirestore();
+  const db = getFirestore(DATABASE);
   const ref = db.collection("rate_limits").doc(key);
   const decision = await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);

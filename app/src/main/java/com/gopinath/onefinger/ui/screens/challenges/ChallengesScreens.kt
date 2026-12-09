@@ -308,7 +308,6 @@ fun DailyScreen(c: AppContainer, onBack: () -> Unit, onPlay: (GameId) -> Unit, o
             listOf(
                 daily.rules,
                 "Play as many times as you like. Your best run counts.",
-                "Rewarded-ad continues are off for the daily challenge.",
             ).forEach { Text("•  $it", style = MaterialTheme.typography.bodyMedium) }
             SectionHeader("Rewards")
             Text("• ${daily.rewardCoins} coins for your first ranked run today", style = MaterialTheme.typography.bodyMedium)

@@ -21,6 +21,8 @@ object RenderKit {
 
     /** A soft glow: a few translucent rings behind the solid circle. */
     fun DrawScope.glowCircle(color: Color, center: Offset, radius: Float, glow: Float = 0.9f) {
+        // A radial gradient needs a positive radius; objects animate in from 0 on their first frame.
+        if (radius <= 0.5f) return
         drawCircle(Brush.radialGradient(listOf(color.copy(alpha = 0.35f * glow), Color.Transparent), center, radius * 2.2f), radius * 2.2f, center)
         drawCircle(color, radius, center)
     }

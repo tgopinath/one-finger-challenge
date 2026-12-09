@@ -7,7 +7,6 @@ import {
   normalizeReferralCode,
   referralCodeFromBytes,
   referralPayoutDecision,
-  rewardedAdDecision,
 } from "../src/rewardRules";
 import { gameForDay } from "../src/dailyRules";
 import { rankAchievements } from "../src/achievements";
@@ -47,17 +46,6 @@ test("streak: missed day restarts at 1 (coins never taken)", () => {
 test("streak: once per day and needs a validated session today", () => {
   assert.deepEqual(claim("2026-12-08", 3), { ok: false, reason: "already_claimed" });
   assert.deepEqual(claim("2026-12-07", 3, "2026-12-08", "2026-12-07"), { ok: false, reason: "no_validated_session" });
-});
-
-test("rewarded ads: 10 per UTC day", () => {
-  let state: { day: string; count: number } | null = null;
-  for (let i = 0; i < 10; i++) {
-    const d = rewardedAdDecision(state, "2026-12-08");
-    assert.equal(d.allowed, true);
-    state = d.next;
-  }
-  assert.equal(rewardedAdDecision(state, "2026-12-08").allowed, false);
-  assert.deepEqual(rewardedAdDecision(state, "2026-12-09"), { allowed: true, next: { day: "2026-12-09", count: 1 } });
 });
 
 const NOW = Date.parse("2026-12-08T10:00:00Z");

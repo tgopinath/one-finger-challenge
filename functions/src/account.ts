@@ -2,6 +2,7 @@
  * Account lifecycle: server-field init + public profile mirror (trigger) and
  * deleteAccount.
  */
+import { DATABASE, REGION } from "./constants";
 import { randomBytes } from "node:crypto";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, Query } from "firebase-admin/firestore";
@@ -32,7 +33,7 @@ async function allocateReferralCode(uid: string): Promise<string> {
  * users/{uid} written → initialise server-owned fields on first write, keep the
  * public profile mirror in sync, remove the mirror on delete.
  */
-export const onUserWritten = onDocumentWritten("users/{uid}", async (event) => {
+export const onUserWritten = onDocumentWritten({ document: "users/{uid}", database: DATABASE, region: REGION }, async (event) => {
   const uid = event.params.uid;
   const after = event.data?.after;
   const profileRef = db().collection("profiles").doc(uid);

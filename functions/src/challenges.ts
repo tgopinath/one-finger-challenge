@@ -1,6 +1,7 @@
 /**
  * Friend challenges: createChallenge, acceptChallenge, onFriendChallengeCompleted.
  */
+import { DATABASE, REGION } from "./constants";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { onDocumentUpdated } from "firebase-functions/v2/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
@@ -96,7 +97,7 @@ export const acceptChallenge = userCallable<{ challengeId: string }, AcceptChall
 });
 
 /** "Friend beat your score" push when a challenge completes with a higher score. */
-export const onFriendChallengeCompleted = onDocumentUpdated("challenges/{challengeId}", async (event) => {
+export const onFriendChallengeCompleted = onDocumentUpdated({ document: "challenges/{challengeId}", database: DATABASE, region: REGION }, async (event) => {
   const before = event.data?.before.data();
   const after = event.data?.after.data();
   if (!before || !after) return;

@@ -21,7 +21,7 @@ one-finger-challenge/
 │       ├── data/remote/      Firebase backend (guarded by BuildConfig.FIREBASE_CONFIGURED)
 │       ├── data/repo/        Repositories used by ViewModels (local-first, cloud sync when online)
 │       ├── domain/           Pure rules: scoring caps, achievements, streaks, daily challenge, periods
-│       ├── monetization/     AdMob (UMP consent, frequency caps) + Play Billing
+│       ├── monetization/     Play Billing (premium subscription)
 │       ├── notifications/    FCM service + channels
 │       └── ui/               theme/, components/, nav/, screens/<screen>/
 ├── functions/                Cloud Functions (TypeScript, Node 22)
@@ -85,8 +85,8 @@ Adding a game = one `GameInfo` entry in `GameRegistry` + a logic + a renderer.
 | `friend` | Classic rules with the challenger's seed | challenge only |
 | `tournament` | Fixed game + mode + seed set by admins, time-boxed | tournament board |
 
-A run that used a rewarded-ad continue is **never** submitted to a public board; it
-only counts as a personal best (fairness).
+The app offers no continues. The server still treats any run flagged `continued` as
+unranked: it is **never** submitted to a public board and only counts as a personal best.
 
 Seeds: `seed = fnv1a32("<gameId>|<mode>|<key>")` where `key` is the UTC date for the
 daily, the challenge id for friend challenges, the tournament id for tournaments, and
@@ -112,7 +112,7 @@ All timestamps are Firestore `Timestamp`s. **(S)** = written only by Cloud Funct
 | `user_achievements/{uid_achId}` | uid, achievementId, unlockedAt | (S) |
 | `friendships/{id}` | friendshipId, senderUid, receiverUid, status (`pending`/`accepted`/`declined`), createdAt, participants[] | sender creates `pending`; receiver sets `accepted`/`declined`; either deletes |
 | `challenges/{id}` | challengeId, creatorUid, opponentUid?, gameId, mode, seed, targetScore, creatorScore, opponentScore, status (`open`/`accepted`/`completed`/`expired`), expiresAt | (S) |
-| `transactions/{id}` | transactionId, uid, type (`daily_reward`/`streak`/`rewarded_ad`/`referral`/`achievement`/`purchase`/`admin_grant`/`tournament`), amount, createdAt, referenceId | (S) |
+| `transactions/{id}` | transactionId, uid, type (`daily_reward`/`streak`/`referral`/`achievement`/`purchase`/`admin_grant`/`tournament`), amount, createdAt, referenceId | (S) |
 | `notifications/{id}` | notificationId, uid, title, message, type, read, createdAt | (S); owner may set `read` only |
 | `purchases/{token}` | uid, productId, purchaseToken, state, expiryTime, verifiedAt | (S) |
 | `rate_limits/{uid}` | windowStart, count | (S) |
@@ -144,7 +144,6 @@ production, `enforceAppCheck` env flag).
 | `claimDailyReward` | `{}` | `{coins, streakDays}` | once per UTC day, requires ≥1 validated session that day; streak = consecutive days, a missed day restarts at 1 (never removes coins) |
 | `redeemReferral` | `{code}` | `{ok}` | account < 7 days, not self, reward both only after the new user has 3 validated sessions; max 20 referrals rewarded per referrer per month |
 | `verifyPurchase` | `{productId, purchaseToken}` | `{premiumStatus, premiumUntil}` | verified with Google Play Developer API (`androidpublisher` v3), acknowledged server-side |
-| `grantRewardedCoins` | `{adNonce}` | `{coins}` | max 10 / day; production should switch to AdMob server-side verification (`admobSsv` HTTP endpoint) |
 | `deleteAccount` | `{}` | `{ok}` | deletes user doc, entries, sessions; anonymises scores; deletes the Auth user |
 | admin: `adminSetGameActive`, `adminUpsertDailyChallenge`, `adminUpsertTournament`, `adminModerateUser`, `adminReviewScore`, `adminGrantCoins`, `adminSendNotification` | … | … | caller must have custom claim `admin: true` |
 
@@ -203,11 +202,6 @@ absolute cap likewise applies only to its 30-second modes.
 
 ## 7. Monetization rules
 
-- Interstitial only on the game-over screen, at most once every 3 completed runs and
-  every 4 minutes, never for 2 runs after a quick retry (< 10 s on the game-over
-  screen), never in daily/tournament flows, never for premium users.
-- Rewarded: +25 coins (max 10/day) or one continue in classic/endless (continued runs
-  are unranked).
-- Premium (`ofc_premium` subscription, base plans `monthly`, `yearly`): no ads,
-  exclusive themes and avatars, advanced stats. No score or ranking advantage, ever.
+- No ads of any kind (no banners, interstitials or rewarded ads).
+- Premium (`ofc_premium` subscription, base plans `monthly`, `yearly`): exclusive themes and avatars, advanced stats. No score or ranking advantage, ever.
 - Coins are cosmetic only (themes, avatars).

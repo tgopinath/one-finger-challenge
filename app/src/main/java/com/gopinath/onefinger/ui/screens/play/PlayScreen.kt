@@ -1,6 +1,5 @@
 package com.gopinath.onefinger.ui.screens.play
 
-import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -38,7 +37,6 @@ import androidx.compose.material.icons.rounded.PeopleAlt
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.SmartDisplay
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -86,7 +84,6 @@ import kotlin.random.Random
 @Composable
 fun PlayScreen(c: AppContainer, vm: PlayViewModel, onHome: () -> Unit, onLeaderboard: () -> Unit) {
     val context = LocalContext.current
-    val activity = context as? Activity
     val measurer = rememberTextMeasurer()
     val scope = rememberCoroutineScope()
     val phase = vm.phase
@@ -118,14 +115,6 @@ fun PlayScreen(c: AppContainer, vm: PlayViewModel, onHome: () -> Unit, onLeaderb
 
     BackHandler(enabled = phase == PlayViewModel.Phase.Playing || phase is PlayViewModel.Phase.Countdown) { vm.pause() }
 
-    // Interstitial only after the game-over screen is up.
-    LaunchedEffect(vm.interstitialDue, phase) {
-        if (vm.interstitialDue && phase is PlayViewModel.Phase.Over && activity != null) {
-            kotlinx.coroutines.delay(900)
-            if (c.ads.showInterstitial(activity) {}) vm.onInterstitialShown()
-        }
-    }
-
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         Canvas(
             Modifier
@@ -151,12 +140,6 @@ fun PlayScreen(c: AppContainer, vm: PlayViewModel, onHome: () -> Unit, onLeaderb
             }
             is PlayViewModel.Phase.Countdown -> CountdownOverlay(phase.n, vm)
             PlayViewModel.Phase.Paused -> PauseOverlay(onResume = vm::resume, onQuit = onHome)
-            PlayViewModel.Phase.ContinueOffer -> ContinueOverlay(
-                onWatch = {
-                    if (activity != null) scope.launch { vm.onContinueDecision(c.ads.showRewarded(activity) != null) } else vm.onContinueDecision(false)
-                },
-                onSkip = { vm.onContinueDecision(false) },
-            )
             is PlayViewModel.Phase.Over -> GameOverOverlay(
                 c, vm, phase.summary,
                 onRetry = vm::retry,
@@ -246,18 +229,6 @@ private fun PauseOverlay(onResume: () -> Unit, onQuit: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             GradientButton("Resume", onResume, Modifier.fillMaxWidth(), icon = Icons.Rounded.PlayArrow)
             GhostButton("Quit run", onQuit, Modifier.fillMaxWidth(), icon = Icons.Rounded.Home)
-        }
-    }
-}
-
-@Composable
-private fun ContinueOverlay(onWatch: () -> Unit, onSkip: () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.75f)), contentAlignment = Alignment.Center) {
-        Column(Modifier.padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("One more chance?", style = MaterialTheme.typography.headlineLarge)
-            Text("Watch a short ad to continue this run once. Continued runs count as a personal best, not on public leaderboards.", style = MaterialTheme.typography.bodyMedium, color = Palette.TextMuted, textAlign = TextAlign.Center)
-            GradientButton("Watch ad & continue", onWatch, Modifier.fillMaxWidth(), icon = Icons.Rounded.SmartDisplay, brush = Palette.AccentGradient)
-            GhostButton("No thanks", onSkip, Modifier.fillMaxWidth())
         }
     }
 }

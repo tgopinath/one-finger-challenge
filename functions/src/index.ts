@@ -10,7 +10,7 @@ setGlobalOptions({ region: REGION, maxInstances: 20, memory: "256MiB" });
 
 export { startSession, submitScore } from "./sessions";
 export { createChallenge, acceptChallenge, onFriendChallengeCompleted } from "./challenges";
-export { claimDailyReward, grantRewardedCoins, redeemReferral } from "./rewards";
+export { claimDailyReward, redeemReferral } from "./rewards";
 export { verifyPurchase, refreshPremium } from "./billing";
 export { deleteAccount, onUserWritten } from "./account";
 export {

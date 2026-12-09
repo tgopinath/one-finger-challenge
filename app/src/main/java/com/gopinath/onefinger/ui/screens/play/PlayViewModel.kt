@@ -17,7 +17,6 @@ import com.gopinath.onefinger.core.engine.RunStatus
 import com.gopinath.onefinger.data.repo.RunSummary
 import com.gopinath.onefinger.data.repo.RunTicket
 import com.gopinath.onefinger.games.GameCatalog
-import com.gopinath.onefinger.monetization.AdPolicy
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -36,7 +35,6 @@ class PlayViewModel(
         data class Countdown(val n: Int) : Phase
         data object Playing : Phase
         data object Paused : Phase
-        data object ContinueOffer : Phase
         data object Finishing : Phase
         data class Over(val summary: RunSummary) : Phase
     }
@@ -50,15 +48,12 @@ class PlayViewModel(
     val frame = mutableLongStateOf(0L)
     var hudScore by mutableIntStateOf(0)
         private set
-    var interstitialDue by mutableStateOf(false)
-        private set
     var message by mutableStateOf<String?>(null)
 
     private var ticket: RunTicket? = null
     private var width = 0f
     private var height = 0f
     private var countdownJob: Job? = null
-    private var overShownAt = 0L
     private var startedAt = 0L
 
     val competitive get() = mode == GameMode.DAILY || mode == GameMode.TOURNAMENT || mode == GameMode.FRIEND
@@ -143,18 +138,7 @@ class PlayViewModel(
         if (phase == Phase.Paused) countdown(from = 3)
     }
 
-    private fun onRunOver() {
-        val canOffer = logic.canContinue && !competitive && c.ads.rewardedReady.value
-        if (canOffer) phase = Phase.ContinueOffer else finalizeRun()
-    }
-
-    /** Called with true after the player watched the rewarded ad. */
-    fun onContinueDecision(watched: Boolean) {
-        if (watched && logic.canContinue) {
-            logic.continueRun()
-            countdown()
-        } else finalizeRun()
-    }
+    private fun onRunOver() = finalizeRun()
 
     private fun finalizeRun() {
         if (phase is Phase.Over || phase == Phase.Finishing) return
@@ -166,25 +150,11 @@ class PlayViewModel(
             c.analytics.log("game_end", "game" to gameId.key, "mode" to mode.key, "score" to result.score)
             if (summary.isNewBest) c.sound.play("celebrate")
             summary.newAchievements.forEach { _ -> c.haptics.click() }
-            val state = c.store.update { s ->
-                val ads = AdPolicy.consumeGrace(AdPolicy.onRunFinished(s.ads))
-                s.copy(ads = ads)
-            }
-            interstitialDue = AdPolicy.shouldShowInterstitial(state.ads, System.currentTimeMillis(), state.profile.premium, competitive)
-            overShownAt = System.currentTimeMillis()
             phase = Phase.Over(summary)
         }
     }
 
-    fun onInterstitialShown() {
-        interstitialDue = false
-        viewModelScope.launch { c.store.update { it.copy(ads = AdPolicy.onInterstitialShown(it.ads, System.currentTimeMillis())) } }
-    }
-
     fun retry() {
-        val onScreen = System.currentTimeMillis() - overShownAt
-        viewModelScope.launch { c.store.update { it.copy(ads = AdPolicy.onRetry(it.ads, onScreen)) } }
-        interstitialDue = false
         ticket = null
         prepare()
     }

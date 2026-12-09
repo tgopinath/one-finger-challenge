@@ -3,6 +3,7 @@
  */
 import { getFirestore, Firestore } from "firebase-admin/firestore";
 import { defineBoolean, defineString } from "firebase-functions/params";
+import { DATABASE } from "./constants";
 import { CallableOptions, CallableRequest, HttpsError, onCall } from "firebase-functions/v2/https";
 
 export const ENFORCE_APP_CHECK = defineBoolean("ENFORCE_APP_CHECK", {
@@ -21,7 +22,7 @@ export const LINK_HOST = defineString("LINK_HOST", {
 });
 
 export function db(): Firestore {
-  return getFirestore();
+  return getFirestore(DATABASE);
 }
 
 export const callableOptions: CallableOptions = {
