@@ -297,6 +297,47 @@ class PrismHopTest {
         assertEquals(RunStatus.Over, other.status)
     }
 
+    @Test fun blazeSmashesOneWrongGateThenEnds() {
+        val g = PrismHopLogic().started()
+        g.igniteBlaze()
+        val gate = g.gates.first()
+        val x = W / 2
+        g.placeBall(x, gate.y, (gate.colorAt(x, W) + 1) % 4)
+        g.checkCollisions()
+        assertEquals(RunStatus.Running, g.status)
+        assertTrue(gate.smashed)
+        assertFalse(g.blazing)
+        assertEquals(1, g.smashes)
+        val next = g.gates.first { !it.smashed }
+        g.placeBall(x, next.y, (next.colorAt(x, W) + 1) % 4)
+        g.checkCollisions()
+        assertEquals(RunStatus.Over, g.status)
+    }
+
+    @Test fun cleanStreakIgnitesBlaze() {
+        val g = PrismHopLogic().started()
+        val x = W / 2
+        repeat(PrismHopLogic.BLAZE_STREAK) {
+            val gate = g.gates.first { !it.passed }
+            g.setTapsSinceGate(1)
+            g.placeBall(x, gate.y + gate.thickness + g.ballRadius * 2, 0)
+            g.checkCollisions()
+        }
+        assertTrue(g.blazing)
+        assertEquals(0, g.streak)
+    }
+
+    @Test fun messyPassResetsStreak() {
+        val g = PrismHopLogic().started()
+        val x = W / 2
+        val a = g.gates.first { !it.passed }
+        g.setTapsSinceGate(1); g.placeBall(x, a.y + a.thickness + g.ballRadius * 2, 0); g.checkCollisions()
+        assertEquals(1, g.streak)
+        val b = g.gates.first { !it.passed }
+        g.setTapsSinceGate(PrismHopLogic.CLEAN_TAPS + 1); g.placeBall(x, b.y + b.thickness + g.ballRadius * 2, 0); g.checkCollisions()
+        assertEquals(0, g.streak)
+    }
+
     @Test fun fallingOffTheBottomEndsRun() {
         val g = PrismHopLogic().started()
         g.onTap(0f, 0f)

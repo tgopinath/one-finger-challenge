@@ -17,6 +17,10 @@ subscription. The app shows no ads.
 Tap Rush · Don't Touch Red · Perfect Drop · Prism Hop · Reaction Master · Stack Master ·
 Ball Escape · Number Blitz · Jump or Die · Last Second
 
+**Prism Blaze** (streak power-up in Prism Hop): clear 5 gates in a row with one or two hops each
+and the ball blazes white for 6 seconds; the next wrong-colour gate it meets is smashed instead of
+ending the run.
+
 Every game is a pure-Kotlin state machine (`app/src/main/java/.../games/<game>/<Game>Logic.kt`)
 with a separate Canvas renderer, so the rules are unit tested on the JVM. Art and sound are
 generated in code — no image or audio assets to license.

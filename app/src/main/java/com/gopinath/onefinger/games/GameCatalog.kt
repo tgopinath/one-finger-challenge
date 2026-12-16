@@ -71,7 +71,7 @@ object GameCatalog {
         ),
         GameInfo(
             GameId.PRISM_HOP, "Prism Hop", "Hop through your colour only.",
-            listOf("Tap to hop upward.", "Pass gates only through the band that matches your ball.", "Grab a prism to change colour.", "Wrong colour or falling off the bottom ends the run."),
+            listOf("Tap to hop upward.", "Pass gates only through the band that matches your ball.", "Grab a prism to change colour.", "Clear 5 gates in a row with 1 or 2 hops each and your ball blazes white: it smashes the next wrong gate.", "Wrong colour or falling off the bottom ends the run."),
             Category.Survival, 3, 40, Color(0xFFF472B6), Color(0xFF22D3EE), isNew = true, popular = true,
             create = { PrismHopLogic() }, render = { g, t -> with(PrismHopRenderer) { render(g as PrismHopLogic, t) } },
             thumbnail = { with(PrismHopRenderer) { thumbnail(it) } },

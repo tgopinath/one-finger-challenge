@@ -11,6 +11,10 @@ import com.gopinath.onefinger.core.engine.Geometry
  * only pass through the band that matches its colour. Prisms between gates change its colour.
  * Touch any other colour, or fall off the bottom, and the run ends.
  *
+ * Prism Blaze (streak power-up): clear [BLAZE_STREAK] gates in a row with at most
+ * [CLEAN_TAPS] hops each and the ball blazes white. The next wrong-colour gate it meets is
+ * smashed instead of ending the run (worth 3 points). The blaze fades after [BLAZE_MS].
+ *
  * World coordinates: y grows upward; [cameraY] is the world y at the bottom of the screen.
  */
 class PrismHopLogic : BaseGame() {
@@ -24,6 +28,7 @@ class PrismHopLogic : BaseGame() {
         val speed: Float,
         var offset: Float,
         var passed: Boolean = false,
+        var smashed: Boolean = false,
     ) {
         /** Colour index under world x (bands slide and wrap around the screen width). */
         fun colorAt(x: Float, width: Float): Int {
@@ -56,6 +61,16 @@ class PrismHopLogic : BaseGame() {
         private set
     var hitGate: Gate? = null
         private set
+    /** Clean passes in a row towards the next blaze. */
+    var streak = 0
+        private set
+    var blazing = false
+        private set
+    var blazeEndsAtMs = 0L
+        private set
+    var smashes = 0
+        private set
+    private var tapsSinceGate = 0
 
     val ballRadius get() = unit * 0.032f
     private val jumpVelocity get() = unit * 1.25f
@@ -69,6 +84,7 @@ class PrismHopLogic : BaseGame() {
         vy = 0f
         started = false
         gatesPassed = 0; prismsTaken = 0; hitGate = null
+        streak = 0; blazing = false; blazeEndsAtMs = 0; smashes = 0; tapsSinceGate = 0
         ballColor = rng.int(0, COLORS)
         nextGateY = height * 0.62f
         while (nextGateY < height * 2.5f) spawnGate()
@@ -94,6 +110,7 @@ class PrismHopLogic : BaseGame() {
         val s = dtMs / 1000f
         gates.forEach { it.offset += it.speed * s }
         if (!started) return
+        if (blazing && elapsedMs > blazeEndsAtMs) blazing = false
         vy -= gravity * s
         ballY += vy * s
         // Camera follows upward only.
@@ -113,6 +130,7 @@ class PrismHopLogic : BaseGame() {
 
     internal fun checkCollisions() {
         for (g in gates) {
+            if (g.smashed) continue
             val top = g.y + g.thickness / 2
             val bottom = g.y - g.thickness / 2
             val overlapsBand = ballY + ballRadius > bottom && ballY - ballRadius < top
@@ -121,6 +139,18 @@ class PrismHopLogic : BaseGame() {
                 val left = g.colorAt(ballX - probe, width)
                 val right = g.colorAt(ballX + probe, width)
                 if (left != ballColor || right != ballColor) {
+                    if (blazing) {
+                        // Prism Blaze smashes straight through this gate.
+                        blazing = false
+                        g.smashed = true
+                        g.passed = true
+                        gatesPassed++
+                        smashes++
+                        tapsSinceGate = 0
+                        addScore(3)
+                        emit(GameEvent.Perfect)
+                        continue
+                    }
                     hitGate = g
                     emit(GameEvent.Fail)
                     finish()
@@ -131,7 +161,14 @@ class PrismHopLogic : BaseGame() {
                 g.passed = true
                 gatesPassed++
                 addScore(1)
-                emit(GameEvent.Hit)
+                if (tapsSinceGate <= CLEAN_TAPS) streak++ else streak = 0
+                tapsSinceGate = 0
+                if (!blazing && streak >= BLAZE_STREAK) {
+                    streak = 0
+                    blazing = true
+                    blazeEndsAtMs = elapsedMs + BLAZE_MS
+                    emit(GameEvent.Perfect)
+                } else emit(GameEvent.Hit)
                 if (gatesPassed % 10 == 0) emit(GameEvent.LevelUp)
             }
         }
@@ -148,6 +185,7 @@ class PrismHopLogic : BaseGame() {
 
     override fun handleTap(x: Float, y: Float) {
         started = true
+        tapsSinceGate++
         vy = jumpVelocity
         emit(GameEvent.Tap)
     }
@@ -165,10 +203,19 @@ class PrismHopLogic : BaseGame() {
         ballX = x; ballY = y; ballColor = color; started = true
     }
 
-    override fun stats() = mapOf("gates" to gatesPassed.toLong(), "prisms" to prismsTaken.toLong())
-    override fun highlights() = listOf("$gatesPassed gates", "$prismsTaken prisms")
+    /** Test hook: start a blaze now. */
+    internal fun igniteBlaze() { blazing = true; blazeEndsAtMs = elapsedMs + BLAZE_MS }
+
+    /** Test hook: pretend [n] taps happened since the last gate. */
+    internal fun setTapsSinceGate(n: Int) { tapsSinceGate = n }
+
+    override fun stats() = mapOf("gates" to gatesPassed.toLong(), "prisms" to prismsTaken.toLong(), "smashes" to smashes.toLong())
+    override fun highlights() = listOfNotNull("$gatesPassed gates", "$prismsTaken prisms", if (smashes > 0) "$smashes blaze smashes" else null)
 
     companion object {
         const val COLORS = 4
+        const val BLAZE_STREAK = 5
+        const val CLEAN_TAPS = 2
+        const val BLAZE_MS = 6_000L
     }
 }

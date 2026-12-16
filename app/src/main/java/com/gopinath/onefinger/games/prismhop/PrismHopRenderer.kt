@@ -26,6 +26,7 @@ object PrismHopRenderer {
         fun screenY(worldY: Float) = size.height - (worldY - g.cameraY)
         val bandW = size.width / PrismHopLogic.COLORS * 2f
         for (gate in g.gates) {
+            if (gate.smashed) continue
             val y = screenY(gate.y)
             if (y < -50 || y > size.height + 50) continue
             val th = gate.thickness
@@ -63,7 +64,21 @@ object PrismHopRenderer {
             }
         }
         val ball = Offset(g.ballX, screenY(g.ballY))
-        glowCircle(Colors[g.ballColor], ball, g.ballRadius, glow = 1.2f)
+        if (g.blazing) {
+            // Prism Blaze: white-hot ball with a pulsing halo; it fades in the last second.
+            val left = (g.blazeEndsAtMs - g.elapsedMs).coerceAtLeast(0)
+            val a = if (left < 1000) left / 1000f else 1f
+            drawCircle(Color.White.copy(alpha = (0.18f + 0.1f * kotlin.math.sin(g.elapsedMs / 90f)) * a), g.ballRadius * 2.6f, ball)
+            glowCircle(Color.White, ball, g.ballRadius * 1.1f, glow = 2f)
+        } else glowCircle(Colors[g.ballColor], ball, g.ballRadius, glow = 1.2f)
+        if (!g.blazing && g.streak > 0) {
+            // streak pips under the ball: how close the next blaze is
+            val r = g.ballRadius * 0.22f
+            for (i in 0 until PrismHopLogic.BLAZE_STREAK) {
+                val c = Offset(ball.x + (i - (PrismHopLogic.BLAZE_STREAK - 1) / 2f) * r * 3f, ball.y + g.ballRadius * 2.2f)
+                drawCircle(if (i < g.streak) Color.White else Color.White.copy(alpha = 0.2f), r, c)
+            }
+        }
         drawCircle(Color.White.copy(alpha = 0.5f), g.ballRadius * 0.35f, ball - Offset(g.ballRadius * 0.3f, g.ballRadius * 0.3f))
         if (!g.started) {
             drawCircle(Color.White.copy(alpha = 0.12f + 0.08f * kotlin.math.sin(g.elapsedMs / 200f)), g.ballRadius * 2.4f, ball)
