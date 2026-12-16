@@ -282,3 +282,14 @@ fun RankBadge(rank: Int, modifier: Modifier = Modifier) {
 fun FullScreen(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().background(Palette.Background)) { content() }
 }
+
+/** An unlockable character drawn in code; greyed out when [locked]. */
+@Composable
+fun CharacterIcon(c: com.gopinath.onefinger.domain.Characters.Character, size: Dp, modifier: Modifier = Modifier, locked: Boolean = false) {
+    Canvas(modifier.size(size)) {
+        val s = this.size.minDimension * 0.62f
+        val center = androidx.compose.ui.geometry.Offset(this.size.width / 2, this.size.height * 0.56f)
+        with(com.gopinath.onefinger.games.CharacterArt) { drawCharacter(c, center, s) }
+        if (locked) drawRect(Color.Black.copy(alpha = 0.6f))
+    }
+}

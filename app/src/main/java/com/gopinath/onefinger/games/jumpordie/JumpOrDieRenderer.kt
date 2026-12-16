@@ -9,6 +9,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.TextMeasurer
+import com.gopinath.onefinger.games.CharacterArt
+import com.gopinath.onefinger.games.CharacterArt.drawCharacter
 import com.gopinath.onefinger.games.jumpordie.JumpOrDieLogic.Kind
 
 object JumpOrDieRenderer {
@@ -80,15 +82,15 @@ object JumpOrDieRenderer {
         val cx = g.runnerX
         val airborne = g.runnerLift > 0f
         val angle = if (airborne) (g.runnerLift / (s * 3f)) * 180f else 0f
+        val hero = CharacterArt.current
+        val legColor = CharacterArt.body(hero)
         rotate(angle, Offset(cx, bottom - s / 2)) {
-            drawRoundRect(Runner, Offset(cx - s / 2, bottom - s), Size(s, s), CornerRadius(s * 0.28f))
-            drawCircle(Color.White, s * 0.13f, Offset(cx + s * 0.18f, bottom - s * 0.65f))
-            drawCircle(Color.Black, s * 0.06f, Offset(cx + s * 0.22f, bottom - s * 0.65f))
+            drawCharacter(hero, Offset(cx, bottom - s / 2), s)
         }
         if (!airborne) {
             val leg = kotlin.math.sin(g.distance / (s * 0.35f)) * s * 0.18f
-            drawLine(Runner, Offset(cx - s * 0.15f, bottom), Offset(cx - s * 0.15f + leg, bottom + s * 0.12f), s * 0.12f)
-            drawLine(Runner, Offset(cx + s * 0.15f, bottom), Offset(cx + s * 0.15f - leg, bottom + s * 0.12f), s * 0.12f)
+            drawLine(legColor, Offset(cx - s * 0.15f, bottom), Offset(cx - s * 0.15f + leg, bottom + s * 0.12f), s * 0.12f)
+            drawLine(legColor, Offset(cx + s * 0.15f, bottom), Offset(cx + s * 0.15f - leg, bottom + s * 0.12f), s * 0.12f)
         }
     }
 

@@ -82,6 +82,9 @@ import com.gopinath.onefinger.ui.components.flagEmoji
 import com.gopinath.onefinger.ui.components.formatCountdown
 import com.gopinath.onefinger.ui.components.formatScore
 import com.gopinath.onefinger.ui.theme.Palette
+import com.gopinath.onefinger.ui.components.CharacterIcon
+import com.gopinath.onefinger.domain.Characters
+import com.gopinath.onefinger.domain.Ladder
 import com.gopinath.onefinger.ui.theme.ScoreStyle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -102,6 +105,7 @@ fun HomeScreen(
     onNotifications: () -> Unit,
     onProfile: () -> Unit,
     onShop: () -> Unit,
+    onLadder: () -> Unit = {},
 ) {
     val s by c.store.state.collectAsState()
     val online by c.connectivity.online.collectAsState()
@@ -177,6 +181,21 @@ fun HomeScreen(
                             rewardMsg = runCatching { c.account.claimDailyReward() }.fold({ "+${it.first} coins · ${it.second}-day streak" }, { it.message })
                         }
                     })
+                }
+            }
+        }
+        item {
+            // Level Ladder
+            val cleared = Ladder.cleared(s.ladderStars)
+            Card(Modifier.padding(horizontal = 20.dp, vertical = 8.dp).fillMaxWidth(), onClick = onLadder) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CharacterIcon(Characters.effective(s.character, cleared), 48.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Level Ladder", style = MaterialTheme.typography.titleMedium)
+                        Text("$cleared of ${Ladder.SIZE} levels cleared · unlock characters", style = MaterialTheme.typography.bodySmall, color = Palette.TextMuted)
+                    }
+                    GhostButton("Level ${(cleared + 1).coerceAtMost(Ladder.SIZE)}", onLadder)
                 }
             }
         }

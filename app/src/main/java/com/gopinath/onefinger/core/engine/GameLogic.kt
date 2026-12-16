@@ -27,7 +27,10 @@ enum class GameMode(val key: String, val label: String, val ranked: Boolean) {
     ENDLESS("endless", "Endless", true),
     DAILY("daily", "Daily Challenge", true),
     FRIEND("friend", "Friend Challenge", false),
-    TOURNAMENT("tournament", "Tournament", true);
+    TOURNAMENT("tournament", "Tournament", true),
+
+    /** Level Ladder runs: local only, never ranked or sent to the server. */
+    LADDER("ladder", "Level", false);
 
     /** Modes the player picks directly on a game's detail screen. */
     val selectable: Boolean get() = this == CLASSIC || this == TIME_ATTACK_30 || this == TIME_ATTACK_60 || this == ENDLESS

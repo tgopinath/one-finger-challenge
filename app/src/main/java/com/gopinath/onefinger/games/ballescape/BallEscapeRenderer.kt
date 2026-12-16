@@ -10,6 +10,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextMeasurer
 import com.gopinath.onefinger.games.RenderKit.glowCircle
 
+import com.gopinath.onefinger.domain.Characters
+import com.gopinath.onefinger.games.CharacterArt
+import com.gopinath.onefinger.games.CharacterArt.drawCharacter
+
 object BallEscapeRenderer {
     private val Wall = Color(0xFF064E3B)
     private val WallEdge = Color(0xFF34D399)
@@ -57,11 +61,15 @@ object BallEscapeRenderer {
         }
         // Trail
         val ball = Offset(g.ballX, sy(g.ballY))
+        // An unlocked character replaces the default ball; the hitbox is unchanged.
+        val hero = CharacterArt.current.takeIf { it.id != Characters.DEFAULT }
+        val trail = hero?.let { CharacterArt.body(it) } ?: Ball
         for (i in 1..6) {
             val back = Offset(-g.dir * i * g.ballRadius * 0.55f, i * g.ballRadius * 0.75f)
-            drawCircle(Ball.copy(alpha = 0.25f - i * 0.035f), g.ballRadius * (1f - i * 0.1f), ball + back)
+            drawCircle(trail.copy(alpha = 0.25f - i * 0.035f), g.ballRadius * (1f - i * 0.1f), ball + back)
         }
-        glowCircle(Ball, ball, g.ballRadius, 1.2f)
+        if (hero == null) glowCircle(Ball, ball, g.ballRadius, 1.2f)
+        else drawCharacter(hero, ball, g.ballRadius * 2f, g.dir.toFloat())
         g.crashedAt?.let { drawCircle(Color(0xFFEF4444).copy(alpha = 0.5f), g.ballRadius * 3f, Offset(it.first, sy(it.second)), style = Stroke(g.ballRadius * 0.3f)) }
     }
 

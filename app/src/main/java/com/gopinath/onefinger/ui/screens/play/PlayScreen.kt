@@ -74,6 +74,8 @@ import com.gopinath.onefinger.data.repo.RunSummary
 import com.gopinath.onefinger.ui.components.GhostButton
 import com.gopinath.onefinger.ui.components.GradientButton
 import com.gopinath.onefinger.ui.components.Pill
+import com.gopinath.onefinger.ui.components.CharacterIcon
+import com.gopinath.onefinger.domain.Ladder
 import com.gopinath.onefinger.ui.components.formatScore
 import com.gopinath.onefinger.ui.share.ShareCard
 import com.gopinath.onefinger.ui.theme.Palette
@@ -82,7 +84,7 @@ import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 @Composable
-fun PlayScreen(c: AppContainer, vm: PlayViewModel, onHome: () -> Unit, onLeaderboard: () -> Unit) {
+fun PlayScreen(c: AppContainer, vm: PlayViewModel, onHome: () -> Unit, onLeaderboard: () -> Unit, onNextLevel: (Int) -> Unit = {}) {
     val context = LocalContext.current
     val measurer = rememberTextMeasurer()
     val scope = rememberCoroutineScope()
@@ -145,6 +147,7 @@ fun PlayScreen(c: AppContainer, vm: PlayViewModel, onHome: () -> Unit, onLeaderb
                 onRetry = vm::retry,
                 onHome = onHome,
                 onLeaderboard = onLeaderboard,
+                onNextLevel = onNextLevel,
                 onShare = {
                     scope.launch {
                         val s = phase.summary
@@ -176,6 +179,10 @@ private fun Hud(vm: PlayViewModel, onPause: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(formatScore(vm.hudScore), style = ScoreStyle.copy(fontSize = 40.sp), color = Color.White)
             hud.label?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.75f)) }
+            vm.ladderTargets?.let { t ->
+                val stars = t.stars(vm.hudScore)
+                Text("Goal ${formatScore(t.one)} · " + "★".repeat(stars) + "☆".repeat(3 - stars), style = MaterialTheme.typography.labelMedium, color = Palette.Accent)
+            }
         }
         // The timer reads frame state so it updates every frame.
         val frame = vm.frame.longValue
@@ -210,7 +217,9 @@ private fun CountdownOverlay(n: Int, vm: PlayViewModel) {
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(vm.info.title, style = MaterialTheme.typography.titleLarge, color = Color.White.copy(alpha = 0.8f))
-            if (vm.mode != GameMode.CLASSIC) Pill(vm.mode.label, Palette.Secondary, Modifier.padding(top = 6.dp))
+            val lv = vm.ladder
+            if (lv != null) Pill("Level ${lv.number} · goal ${formatScore(vm.ladderTargets?.one ?: 0)}", Palette.Accent, Modifier.padding(top = 6.dp))
+            else if (vm.mode != GameMode.CLASSIC) Pill(vm.mode.label, Palette.Secondary, Modifier.padding(top = 6.dp))
             Text(
                 "$n", style = ScoreStyle.copy(fontSize = 140.sp), color = Color.White,
                 modifier = Modifier.padding(vertical = 12.dp).graphicsLayer(scaleX = scale.value, scaleY = scale.value),
@@ -241,9 +250,11 @@ private fun GameOverOverlay(
     onRetry: () -> Unit,
     onHome: () -> Unit,
     onLeaderboard: () -> Unit,
+    onNextLevel: (Int) -> Unit,
     onShare: () -> Unit,
     onChallenge: () -> Unit,
 ) {
+    val ladder = vm.ladderOutcome
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { visible = true }
     val counted = remember { Animatable(0f) }
@@ -257,13 +268,16 @@ private fun GameOverOverlay(
             ) {
                 Spacer(Modifier.height(24.dp))
                 Text(vm.info.title.uppercase(), style = MaterialTheme.typography.labelLarge, color = vm.info.accent)
-                if (vm.mode != GameMode.CLASSIC) Text(vm.mode.label, style = MaterialTheme.typography.bodySmall, color = Palette.TextMuted)
+                if (ladder != null) Text("Level ${ladder.level} of ${Ladder.SIZE}", style = MaterialTheme.typography.bodySmall, color = Palette.TextMuted)
+                else if (vm.mode != GameMode.CLASSIC) Text(vm.mode.label, style = MaterialTheme.typography.bodySmall, color = Palette.TextMuted)
                 Spacer(Modifier.height(8.dp))
                 if (s.isNewBest) Pill("New personal best", Palette.Accent, filled = true)
                 Text(formatScore(counted.value.toInt()), style = ScoreStyle.copy(fontSize = 84.sp), color = Color.White)
                 Text(vm.info.scoreUnit, style = MaterialTheme.typography.titleMedium, color = Palette.TextMuted)
                 Spacer(Modifier.height(16.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (ladder != null) {
+                    LadderResult(ladder)
+                } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     ResultTile("Personal best", formatScore(s.best), Modifier.weight(1f))
                     ResultTile("Global rank", s.ranks["alltime"]?.let { "#" + formatScore(it) } ?: "—", Modifier.weight(1f), Palette.Secondary)
                     ResultTile("Improvement", if (s.improvement > 0 && s.isNewBest) "+" + formatScore(s.improvement) else "—", Modifier.weight(1f), Palette.Success)
@@ -301,6 +315,17 @@ private fun GameOverOverlay(
                     Text(it, style = MaterialTheme.typography.bodySmall, color = Palette.TextFaint, textAlign = TextAlign.Center)
                 }
                 Spacer(Modifier.height(24.dp))
+                if (ladder != null) {
+                    if (ladder.bestStars > 0 && ladder.level < Ladder.SIZE) {
+                        GradientButton("Next level", { onNextLevel(ladder.level + 1) }, Modifier.fillMaxWidth(), icon = Icons.Rounded.PlayArrow, height = 60.dp)
+                        Spacer(Modifier.height(10.dp))
+                        GhostButton(if (ladder.stars < 3) "Retry for more stars" else "Play again", onRetry, Modifier.fillMaxWidth(), icon = Icons.Rounded.Refresh)
+                    } else {
+                        GradientButton("Try again", onRetry, Modifier.fillMaxWidth(), icon = Icons.Rounded.Refresh, height = 60.dp)
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    GhostButton("Back to the ladder", onHome, Modifier.fillMaxWidth(), icon = Icons.Rounded.Home)
+                } else {
                 GradientButton("Play again", onRetry, Modifier.fillMaxWidth(), icon = Icons.Rounded.Refresh, height = 60.dp)
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -312,8 +337,37 @@ private fun GameOverOverlay(
                     GhostButton("Home", onHome, Modifier.weight(1f), icon = Icons.Rounded.Home)
                     GhostButton("Rankings", onLeaderboard, Modifier.weight(1f), icon = Icons.Rounded.EmojiEvents)
                 }
+                }
                 Spacer(Modifier.height(24.dp))
             }
+        }
+    }
+}
+
+@Composable
+private fun LadderResult(o: PlayViewModel.LadderOutcome) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (o.stars > 0) Palette.Success.copy(alpha = 0.15f) else Palette.Danger.copy(alpha = 0.12f)).padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text("★".repeat(o.stars) + "☆".repeat(3 - o.stars), style = ScoreStyle.copy(fontSize = 40.sp), color = Palette.Accent)
+        Text(if (o.stars > 0) "Level ${o.level} cleared" else "Goal not reached", style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ResultTile("★ goal", formatScore(o.targets.one), Modifier.weight(1f))
+            ResultTile("★★", formatScore(o.targets.two), Modifier.weight(1f))
+            ResultTile("★★★", formatScore(o.targets.three), Modifier.weight(1f))
+        }
+    }
+    o.unlocked.forEach { ch ->
+        Spacer(Modifier.height(10.dp))
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Palette.Primary.copy(alpha = 0.18f)).padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CharacterIcon(ch, 44.dp)
+            Spacer(Modifier.width(10.dp))
+            Column { Text("New character unlocked", style = MaterialTheme.typography.labelMedium, color = Palette.TextMuted); Text(ch.name, style = MaterialTheme.typography.titleMedium) }
         }
     }
 }

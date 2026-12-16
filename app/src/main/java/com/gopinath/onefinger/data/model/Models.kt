@@ -107,6 +107,10 @@ data class LocalState(
     val sent: List<SentChallenge> = emptyList(),
     val ownedThemes: Set<String> = setOf("default"),
     val referredBy: String? = null,
+    /** Level Ladder: best stars (1–3) per level number. */
+    val ladderStars: Map<String, Int> = emptyMap(),
+    /** Selected unlockable character id (see domain.Characters). */
+    val character: String = "blip",
 ) {
     fun best(game: String, mode: String): Int? = bests["$game|$mode"]
     fun bestAnyMode(game: String): Int? = bests.filterKeys { it.startsWith("$game|") }.values.maxOrNull()

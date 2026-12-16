@@ -48,6 +48,9 @@ import com.gopinath.onefinger.ui.screens.intro.AuthScreen
 import com.gopinath.onefinger.ui.screens.intro.OnboardingScreen
 import com.gopinath.onefinger.ui.screens.intro.SplashScreen
 import com.gopinath.onefinger.ui.screens.leaderboard.LeaderboardScreen
+import com.gopinath.onefinger.ui.screens.ladder.CharactersScreen
+import com.gopinath.onefinger.ui.screens.ladder.LadderScreen
+import com.gopinath.onefinger.domain.Ladder
 import com.gopinath.onefinger.ui.screens.leaderboard.LeaderboardViewModel
 import com.gopinath.onefinger.ui.screens.play.PlayScreen
 import com.gopinath.onefinger.ui.screens.play.PlayViewModel
@@ -68,8 +71,9 @@ private val Tabs = listOf(
     Tab("profile", "Profile", Icons.Rounded.Person),
 )
 
-fun NavHostController.play(game: GameId, mode: GameMode, challenge: String? = null, tournament: String? = null, tseed: Long? = null) {
+fun NavHostController.play(game: GameId, mode: GameMode, challenge: String? = null, tournament: String? = null, tseed: Long? = null, level: Int? = null) {
     val q = buildList {
+        level?.let { add("level=$it") }
         challenge?.let { add("challenge=$it") }
         tournament?.let { add("tournament=$it") }
         tseed?.let { add("tseed=$it") }
@@ -157,6 +161,7 @@ fun AppNav(c: AppContainer, pendingLink: PendingLink?, onLinkHandled: () -> Unit
                         onNotifications = { nav.navigate("notifications") },
                         onProfile = { goTab("profile") },
                         onShop = { nav.navigate("shop") },
+                        onLadder = { nav.navigate("ladder") },
                     )
                 }
             }
@@ -188,8 +193,9 @@ fun AppNav(c: AppContainer, pendingLink: PendingLink?, onLinkHandled: () -> Unit
                 GameDetailScreen(c, id, onBack = { nav.popBackStack() }, onPlay = { g, m -> nav.play(g, m) }, onLeaderboard = { nav.navigate("leaderboard?game=${it.key}") })
             }
             composable(
-                "play/{id}/{mode}?challenge={challenge}&tournament={tournament}&tseed={tseed}",
+                "play/{id}/{mode}?challenge={challenge}&tournament={tournament}&tseed={tseed}&level={level}",
                 arguments = listOf(
+                    navArgument("level") { type = NavType.StringType; nullable = true },
                     navArgument("challenge") { type = NavType.StringType; nullable = true },
                     navArgument("tournament") { type = NavType.StringType; nullable = true },
                     navArgument("tseed") { type = NavType.StringType; nullable = true },
@@ -200,14 +206,28 @@ fun AppNav(c: AppContainer, pendingLink: PendingLink?, onLinkHandled: () -> Unit
                 val challenge = e.arguments?.getString("challenge")
                 val tournament = e.arguments?.getString("tournament")
                 val tseed = e.arguments?.getString("tseed")?.toLongOrNull()
-                val vm: PlayViewModel = viewModel { PlayViewModel(c, id, mode, challenge, tournament, tseed) }
-                PlayScreen(c, vm, onHome = { nav.popBackStack("home", inclusive = false) || nav.popBackStack() }, onLeaderboard = {
-                    nav.navigate("leaderboard?game=${id.key}") { popUpTo("home") }
-                })
+                val level = e.arguments?.getString("level")?.toIntOrNull()
+                val vm: PlayViewModel = viewModel { PlayViewModel(c, id, mode, challenge, tournament, tseed, level) }
+                PlayScreen(
+                    c, vm,
+                    onHome = { if (level != null) nav.popBackStack() else nav.popBackStack("home", inclusive = false) || nav.popBackStack() },
+                    onLeaderboard = { nav.navigate("leaderboard?game=${id.key}") { popUpTo("home") } },
+                    onNextLevel = { n ->
+                        val lv = Ladder.level(n)
+                        nav.popBackStack()
+                        nav.play(lv.game, GameMode.LADDER, level = n)
+                    },
+                )
             }
             composable("daily") {
                 DailyScreen(c, onBack = { nav.popBackStack() }, onPlay = { nav.play(it, GameMode.DAILY) }, onLeaderboard = { nav.navigate("leaderboard?game=${it.key}") })
             }
+            composable("ladder") {
+                Box(Modifier.statusBarsPadding()) {
+                    LadderScreen(c, onBack = { nav.popBackStack() }, onPlayLevel = { nav.play(it.game, GameMode.LADDER, level = it.number) }, onCharacters = { nav.navigate("characters") })
+                }
+            }
+            composable("characters") { Box(Modifier.statusBarsPadding()) { CharactersScreen(c) { nav.popBackStack() } } }
             composable("achievements") { Box(Modifier.statusBarsPadding()) { AchievementsScreen(c) { nav.popBackStack() } } }
             composable("settings") {
                 Box(Modifier.statusBarsPadding()) { SettingsScreen(c, onBack = { nav.popBackStack() }, onSignedOut = { nav.navigate("auth") { popUpTo(0) { inclusive = true } } }) }

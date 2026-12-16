@@ -16,6 +16,9 @@ import com.gopinath.onefinger.core.engine.GameMode
 import com.gopinath.onefinger.core.engine.RunStatus
 import com.gopinath.onefinger.data.repo.RunSummary
 import com.gopinath.onefinger.data.repo.RunTicket
+import com.gopinath.onefinger.domain.Characters
+import com.gopinath.onefinger.domain.Ladder
+import com.gopinath.onefinger.games.CharacterArt
 import com.gopinath.onefinger.games.GameCatalog
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -28,7 +31,17 @@ class PlayViewModel(
     private val challengeId: String?,
     private val tournamentId: String?,
     private val tournamentSeed: Long?,
+    /** Level Ladder level number, when this run is a ladder level. */
+    val ladderLevel: Int? = null,
 ) : ViewModel() {
+
+    data class LadderOutcome(val level: Int, val score: Int, val targets: Ladder.Targets, val stars: Int, val bestStars: Int, val unlocked: List<Characters.Character>)
+
+    val ladder: Ladder.Level? = ladderLevel?.takeIf { mode == GameMode.LADDER && it in 1..Ladder.SIZE }?.let(Ladder::level)?.takeIf { it.game == gameId }
+    var ladderTargets by mutableStateOf<Ladder.Targets?>(null)
+        private set
+    var ladderOutcome by mutableStateOf<LadderOutcome?>(null)
+        private set
 
     sealed interface Phase {
         data object Preparing : Phase
@@ -64,7 +77,9 @@ class PlayViewModel(
         phase = Phase.Preparing
         viewModelScope.launch {
             val challenge = challengeId?.let { id -> c.store.current.received.firstOrNull { it.id == id } }
-            ticket = c.games.begin(gameId, mode, challenge, tournamentId, tournamentSeed)
+            val lv = ladder
+            // Ladder levels are local only: fixed seed, never sent to the server.
+            ticket = if (lv != null) RunTicket(gameId, mode, lv.seed, null) else c.games.begin(gameId, mode, challenge, tournamentId, tournamentSeed)
             maybeStart()
         }
     }
@@ -79,8 +94,17 @@ class PlayViewModel(
     private fun maybeStart() {
         val t = ticket ?: return
         if (width == 0f || phase != Phase.Preparing) return
+        val s = c.store.current
+        CharacterArt.current = Characters.effective(s.character, Ladder.cleared(s.ladderStars))
         logic = info.create()
-        logic.start(width, height, GameConfig(mode, t.seed))
+        val lv = ladder
+        if (lv != null) {
+            // Targets come from the reference run on this exact seed and canvas size.
+            ladderTargets = Ladder.targets(lv, width, height)
+            logic.start(width, height, lv.config)
+        } else {
+            logic.start(width, height, GameConfig(mode, t.seed))
+        }
         hudScore = 0
         startedAt = System.currentTimeMillis()
         c.analytics.log("game_start", "game" to gameId.key, "mode" to mode.key)
@@ -142,7 +166,17 @@ class PlayViewModel(
         val t = ticket ?: return
         val result = logic.result()
         viewModelScope.launch {
-            val summary = c.games.finish(t, result)
+            var summary = c.games.finish(t, result)
+            val lv = ladder
+            val targets = ladderTargets
+            if (lv != null && targets != null) {
+                val stars = targets.stars(result.score)
+                val before = Ladder.cleared(c.store.current.ladderStars)
+                val next = c.store.update { st -> st.copy(ladderStars = Ladder.record(st.ladderStars, lv.number, stars)) }
+                val after = Ladder.cleared(next.ladderStars)
+                ladderOutcome = LadderOutcome(lv.number, result.score, targets, stars, next.ladderStars[lv.number.toString()] ?: 0, Characters.newlyUnlocked(before, after))
+                summary = summary.copy(note = null)
+            }
             c.analytics.log("game_end", "game" to gameId.key, "mode" to mode.key, "score" to result.score)
             if (summary.isNewBest) c.sound.play("celebrate")
             summary.newAchievements.forEach { _ -> c.haptics.click() }
@@ -152,6 +186,7 @@ class PlayViewModel(
 
     fun retry() {
         ticket = null
+        ladderOutcome = null
         prepare()
     }
 
