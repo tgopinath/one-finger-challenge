@@ -21,6 +21,15 @@ test("maxScore linear and absolute caps", () => {
   assert.equal(maxScore("dont_touch_red", "endless", 100_000_000), 100_000);
 });
 
+test("trending pack games have linear caps", () => {
+  assert.equal(maxScore("hit_six", "classic", 60_000), 410); // 50 + 6*60
+  assert.equal(maxScore("reel_rush", "endless", 10_000), 850); // 50 + 80*10
+  assert.equal(maxScore("rickshaw_rush", "time_attack_30", 30_000), 1250);
+  assert.equal(maxScore("phone_balance", "classic", 500), 57); // floor(50 + 15*0.5)
+  assert.equal(validateSubmission(session({ gameId: "chai_pour" }), sub({ score: 200, durationMs: 30_000 }), now).accepted, true);
+  assert.equal(validateSubmission(session({ gameId: "chai_pour" }), sub({ score: 700, durationMs: 30_000 }), now).rejectReason, "score_cap");
+});
+
 test("maxScore round-based games", () => {
   assert.equal(maxScore("reaction_master", "classic", 60_000), 5000);
   assert.equal(maxScore("reaction_master", "time_attack_60", 60_000), 42_000); // floor(60000/1400)=42

@@ -25,8 +25,24 @@ import com.gopinath.onefinger.games.stackmaster.StackMasterLogic
 import com.gopinath.onefinger.games.stackmaster.StackMasterRenderer
 import com.gopinath.onefinger.games.taprush.TapRushLogic
 import com.gopinath.onefinger.games.taprush.TapRushRenderer
+import com.gopinath.onefinger.games.chaipour.ChaiPourLogic
+import com.gopinath.onefinger.games.chaipour.ChaiPourRenderer
+import com.gopinath.onefinger.games.hitsix.HitSixLogic
+import com.gopinath.onefinger.games.hitsix.HitSixRenderer
+import com.gopinath.onefinger.games.ladoocatch.LadooCatchLogic
+import com.gopinath.onefinger.games.ladoocatch.LadooCatchRenderer
+import com.gopinath.onefinger.games.phonebalance.PhoneBalanceLogic
+import com.gopinath.onefinger.games.phonebalance.PhoneBalanceRenderer
+import com.gopinath.onefinger.games.rangolidots.RangoliDotsLogic
+import com.gopinath.onefinger.games.rangolidots.RangoliDotsRenderer
+import com.gopinath.onefinger.games.reelrush.ReelRushLogic
+import com.gopinath.onefinger.games.reelrush.ReelRushRenderer
+import com.gopinath.onefinger.games.rickshawrush.RickshawRushLogic
+import com.gopinath.onefinger.games.rickshawrush.RickshawRushRenderer
+import com.gopinath.onefinger.games.signalgo.SignalGoLogic
+import com.gopinath.onefinger.games.signalgo.SignalGoRenderer
 
-enum class Category(val label: String) { Reflex("Reflex"), Precision("Precision"), Survival("Survival"), Brain("Brain") }
+enum class Category(val label: String) { Reflex("Reflex"), Precision("Precision"), Survival("Survival"), Brain("Brain"), Trending("Trending") }
 
 class GameInfo(
     val id: GameId,
@@ -118,6 +134,63 @@ object GameCatalog {
             Category.Precision, 3, 35, Color(0xFFFBBF24), Color(0xFF52525B),
             create = { LastSecondLogic() }, render = { g, t -> with(LastSecondRenderer) { render(g as LastSecondLogic, t) } },
             thumbnail = { with(LastSecondRenderer) { thumbnail(it) } },
+        ),
+        // Trending pack: original games on everyday Indian internet culture. Unlocks: domain.TrendingPack.
+        GameInfo(
+            GameId.CHAI_POUR, "Chai Pour", "Pour the perfect cutting chai.",
+            listOf("Tap once to start pouring, tap again to stop.", "Stop on the yellow line for a perfect pour.", "Perfect pours in a row are worth more.", "Too little, too much or a spill costs a life."),
+            Category.Trending, 1, 40, Color(0xFFD97706), Color(0xFFFDE68A),
+            create = { ChaiPourLogic() }, render = { g, t -> with(ChaiPourRenderer) { render(g as ChaiPourLogic, t) } },
+            thumbnail = { with(ChaiPourRenderer) { thumbnail(it) } },
+        ),
+        GameInfo(
+            GameId.HIT_SIX, "Sixer Time", "Time the swing. Clear the rope.",
+            listOf("Tap as the ball reaches the white ring.", "Spot on is a six, close is a four, a little off is a single.", "A bad swing or no swing loses a wicket.", "Three wickets and the innings is over."),
+            Category.Trending, 2, 45, Color(0xFF16A34A), Color(0xFF38BDF8), scoreUnit = "runs",
+            create = { HitSixLogic() }, render = { g, t -> with(HitSixRenderer) { render(g as HitSixLogic, t) } },
+            thumbnail = { with(HitSixRenderer) { thumbnail(it) } },
+        ),
+        GameInfo(
+            GameId.REEL_RUSH, "Reel Rush", "Like what's trending. Skip the rest.",
+            listOf("The banner shows what's trending now.", "Tap every reel with that topic before it scrolls away.", "Liking the wrong topic or missing a trending reel costs a life.", "The trend changes every few reels."),
+            Category.Trending, 2, 45, Color(0xFFF43F5E), Color(0xFF8B5CF6),
+            create = { ReelRushLogic() }, render = { g, t -> with(ReelRushRenderer) { render(g as ReelRushLogic, t) } },
+            thumbnail = { with(ReelRushRenderer) { thumbnail(it) } },
+        ),
+        GameInfo(
+            GameId.LADOO_CATCH, "Ladoo Catch", "Catch the sweets. Dodge the chillies.",
+            listOf("Tap a column to slide the plate there.", "Catch every ladoo; golden ones are worth 10.", "Dropping a ladoo or catching a chilli costs a life.", "Catch streaks add bonus points."),
+            Category.Trending, 1, 45, Color(0xFFF59E0B), Color(0xFFF472B6),
+            create = { LadooCatchLogic() }, render = { g, t -> with(LadooCatchRenderer) { render(g as LadooCatchLogic, t) } },
+            thumbnail = { with(LadooCatchRenderer) { thumbnail(it) } },
+        ),
+        GameInfo(
+            GameId.SIGNAL_GO, "Signal Go", "First off the line when it turns green.",
+            listOf("Tap the moment the signal turns green.", "Tapping on red or on an amber flicker jumps the signal.", "When the walk sign lights up, don't tap until it ends.", "The green window shrinks every round."),
+            Category.Trending, 2, 40, Color(0xFF22C55E), Color(0xFFEF4444),
+            create = { SignalGoLogic() }, render = { g, t -> with(SignalGoRenderer) { render(g as SignalGoLogic, t) } },
+            thumbnail = { with(SignalGoRenderer) { thumbnail(it) } },
+        ),
+        GameInfo(
+            GameId.RICKSHAW_RUSH, "Rickshaw Rush", "Weave through traffic. Don't bump.",
+            listOf("Tap the left half to swerve left, the right half to swerve right.", "Dodge cows, potholes and buses.", "Grab tokens for 5 points each.", "The road keeps getting faster. One bump ends the ride."),
+            Category.Trending, 2, 50, Color(0xFFFACC15), Color(0xFF15803D), scoreUnit = "m",
+            create = { RickshawRushLogic() }, render = { g, t -> with(RickshawRushRenderer) { render(g as RickshawRushLogic, t) } },
+            thumbnail = { with(RickshawRushRenderer) { thumbnail(it) } },
+        ),
+        GameInfo(
+            GameId.PHONE_BALANCE, "Don't Drop the Phone", "Keep it standing on one finger.",
+            listOf("The phone keeps tipping over.", "Tap the side it leans towards to push it back.", "Notifications buzz it off balance: ride them out for +3.", "10 points a second. Past 55° it drops."),
+            Category.Trending, 3, 40, Color(0xFF8B5CF6), Color(0xFF22C55E),
+            create = { PhoneBalanceLogic() }, render = { g, t -> with(PhoneBalanceRenderer) { render(g as PhoneBalanceLogic, t) } },
+            thumbnail = { with(PhoneBalanceRenderer) { thumbnail(it) } },
+        ),
+        GameInfo(
+            GameId.RANGOLI_DOTS, "Rangoli Dots", "Watch the pattern. Draw it back.",
+            listOf("Dots light up one after another.", "Tap them back in the same order to draw the rangoli.", "Each finished pattern adds a dot and shows a little faster.", "A wrong dot or a long pause costs a life."),
+            Category.Trending, 3, 60, Color(0xFFEC4899), Color(0xFFFDE047),
+            create = { RangoliDotsLogic() }, render = { g, t -> with(RangoliDotsRenderer) { render(g as RangoliDotsLogic, t) } },
+            thumbnail = { with(RangoliDotsRenderer) { thumbnail(it) } },
         ),
     )
 

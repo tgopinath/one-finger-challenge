@@ -96,6 +96,15 @@ test("daily game rotation follows the table order from 2026-01-01", () => {
   assert.equal(gameForDay("2025-12-31"), "last_second"); // negative days wrap
 });
 
+test("daily rotation never picks a Trending pack game", () => {
+  const pack = new Set(["chai_pour", "hit_six", "rickshaw_rush", "phone_balance", "reel_rush", "ladoo_catch", "signal_go", "rangoli_dots"]);
+  const start = Date.parse("2026-01-01T00:00:00Z");
+  for (let i = 0; i < 400; i++) {
+    const day = new Date(start + i * 86_400_000).toISOString().slice(0, 10);
+    assert.equal(pack.has(gameForDay(day)), false, day);
+  }
+});
+
 test("rank achievements", () => {
   assert.deepEqual(rankAchievements(null), []);
   assert.deepEqual(rankAchievements(101), []);

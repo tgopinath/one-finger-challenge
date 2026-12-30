@@ -76,6 +76,9 @@ import com.gopinath.onefinger.ui.components.GradientButton
 import com.gopinath.onefinger.ui.components.Pill
 import com.gopinath.onefinger.ui.components.CharacterIcon
 import com.gopinath.onefinger.domain.Ladder
+import com.gopinath.onefinger.domain.TrendingPack
+import com.gopinath.onefinger.games.GameCatalog
+import com.gopinath.onefinger.ui.components.GameArt
 import com.gopinath.onefinger.ui.components.formatScore
 import com.gopinath.onefinger.ui.share.ShareCard
 import com.gopinath.onefinger.ui.theme.Palette
@@ -309,6 +312,27 @@ private fun GameOverOverlay(
                         Spacer(Modifier.width(10.dp))
                         Column { Text("Achievement unlocked", style = MaterialTheme.typography.labelMedium, color = Palette.TextMuted); Text(it.title, style = MaterialTheme.typography.titleMedium) }
                     }
+                }
+                vm.packUnlocked.forEach { id ->
+                    val g = GameCatalog[id]
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(g.accent.copy(alpha = 0.18f)).padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        GameArt(g, Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)), animate = false)
+                        Spacer(Modifier.width(10.dp))
+                        Column { Text("New Trending game unlocked", style = MaterialTheme.typography.labelMedium, color = Palette.TextMuted); Text(g.title, style = MaterialTheme.typography.titleMedium) }
+                    }
+                }
+                if (vm.gameId in TrendingPack && ladder == null) {
+                    val goal = TrendingPack.goal(vm.gameId)
+                    val reached = TrendingPack.isCleared(c.store.current.bests, vm.gameId)
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        if (reached) "Trending goal reached ($goal ${vm.info.scoreUnit})" else "Trending goal: ${formatScore(goal)} ${vm.info.scoreUnit} — reach it to open the next game",
+                        style = MaterialTheme.typography.bodySmall, color = if (reached) Palette.Success else Palette.TextMuted, textAlign = TextAlign.Center,
+                    )
                 }
                 s.note?.let {
                     Spacer(Modifier.height(10.dp))

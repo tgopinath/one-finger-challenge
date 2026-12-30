@@ -46,6 +46,15 @@ export const SCORE_RULES: Record<GameId, GameRule> = {
   number_blitz: { kind: "linear", base: LINEAR_BASE, perSecond: 90, absolute: 100_000, minDurationMs: 2000 },
   jump_or_die: { kind: "linear", base: LINEAR_BASE, perSecond: 30, absolute: 1_000_000, minDurationMs: 1000 },
   last_second: { kind: "rounds", pointsPerRound: 1000, minRoundMs: 2000, fixedModeCap: 3000, minDurationMs: 9000 },
+  // Trending pack
+  chai_pour: { kind: "linear", base: LINEAR_BASE, perSecond: 20, absolute: 100_000, minDurationMs: 1000 },
+  hit_six: { kind: "linear", base: LINEAR_BASE, perSecond: 6, absolute: 100_000, minDurationMs: 1500 },
+  rickshaw_rush: { kind: "linear", base: LINEAR_BASE, perSecond: 40, absolute: 1_000_000, minDurationMs: 1000 },
+  phone_balance: { kind: "linear", base: LINEAR_BASE, perSecond: 15, absolute: 1_000_000, minDurationMs: 500 },
+  reel_rush: { kind: "linear", base: LINEAR_BASE, perSecond: 80, absolute: 100_000, minDurationMs: 1500 },
+  ladoo_catch: { kind: "linear", base: LINEAR_BASE, perSecond: 30, absolute: 100_000, minDurationMs: 1000 },
+  signal_go: { kind: "linear", base: LINEAR_BASE, perSecond: 60, absolute: 100_000, minDurationMs: 1500 },
+  rangoli_dots: { kind: "linear", base: LINEAR_BASE, perSecond: 20, absolute: 100_000, minDurationMs: 2000 },
 };
 
 /** Modes with a fixed length (Tap Rush 30 s, 5 reaction rounds, 3 last-second rounds). */

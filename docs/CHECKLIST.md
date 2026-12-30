@@ -15,6 +15,7 @@ Status: [x] done and verified · [~] built, needs real accounts/devices to verif
 - [ ] Play host: countdown, HUD, pause/resume, lifecycle auto-pause, game over, retry
 - [ ] Procedural audio (tap, success, fail, celebrate, music loop) + haptics, independent toggles
 - [ ] 10 games: tap_rush, dont_touch_red, perfect_drop, prism_hop, reaction_master, stack_master, ball_escape, number_blitz, jump_or_die, last_second
+- [ ] Trending pack (8): chai_pour, hit_six, reel_rush, ladoo_catch, signal_go, rickshaw_rush, phone_balance, rangoli_dots; first 3 open, each goal reached opens the next
 - [ ] All modes: classic, time attack 30/60, endless, daily, friend, tournament
 
 ## Phase 3 — Backend

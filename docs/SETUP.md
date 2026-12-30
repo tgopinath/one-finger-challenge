@@ -10,7 +10,7 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ./gradlew :app:assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Without `app/google-services.json` the app builds in **local mode**: all 10 games, modes,
+Without `app/google-services.json` the app builds in **local mode**: all 18 games, modes,
 personal bests, streaks, achievements, offline friend-challenge links, sharing and the shop
 work; global leaderboards, accounts, friends, tournaments, server rewards and purchases show
 an "online features are off in this build" state.
@@ -79,7 +79,7 @@ Not yet run on hardware; do these on a low-end phone, a mid-range phone and a ta
 - [ ] Background the app mid-run → auto-pauses; resume restarts a 3-2-1 countdown
 - [ ] Incoming call / notification shade during play → paused
 - [ ] Rotate / split-screen → portrait-locked activity, no crash
-- [ ] Switch quickly between all 10 games 20× → no crash or leak (Android Studio profiler)
+- [ ] Switch quickly between all 18 games 20× → no crash or leak (Android Studio profiler)
 - [ ] 60 FPS in each game (Profile GPU rendering) on the low-end device
 - [ ] Sound, music and vibration toggles each work on their own
 - [ ] Open a challenge link from WhatsApp with the app installed and not installed

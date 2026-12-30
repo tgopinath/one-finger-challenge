@@ -2,7 +2,7 @@
 
 > One Finger. One Chance. One Champion.
 
-A one-finger arcade platform for Android: 10 original mini-games, six modes, global
+A one-finger arcade platform for Android: 18 original mini-games, six modes, global
 leaderboards, daily challenges, friend challenges, tournaments, achievements and a premium
 subscription. The app shows no ads.
 
@@ -16,6 +16,12 @@ subscription. The app shows no ads.
 
 Tap Rush · Don't Touch Red · Perfect Drop · Prism Hop · Reaction Master · Stack Master ·
 Ball Escape · Number Blitz · Jump or Die · Last Second
+
+**Trending pack** (`domain/TrendingPack.kt`): Chai Pour · Sixer Time · Reel Rush · Ladoo Catch ·
+Signal Go · Rickshaw Rush · Don't Drop the Phone · Rangoli Dots. Eight original games on everyday
+Indian internet culture (no copyrighted characters, songs, brands, real people or meme images).
+Three are open from the start; reaching a pack game's goal score in any mode opens the next one.
+They are ranked like every other game but stay out of the daily rotation.
 
 **Prism Blaze** (streak power-up in Prism Hop): clear 5 gates in a row with one or two hops each
 and the ball blazes white for 6 seconds; the next wrong-colour gate it meets is smashed instead of

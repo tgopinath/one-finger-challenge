@@ -85,6 +85,8 @@ import com.gopinath.onefinger.ui.theme.Palette
 import com.gopinath.onefinger.ui.components.CharacterIcon
 import com.gopinath.onefinger.domain.Characters
 import com.gopinath.onefinger.domain.Ladder
+import com.gopinath.onefinger.domain.TrendingPack
+import androidx.compose.material.icons.rounded.Lock
 import com.gopinath.onefinger.ui.theme.ScoreStyle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -114,7 +116,8 @@ fun HomeScreen(
     val dailyInfo = GameCatalog[daily.game]
     val countdown = rememberCountdown { Periods.msUntilNextDay() }
     val recent = s.runs.map { it.game }.distinct().mapNotNull { GameCatalog.byKey(it) }.take(6)
-    val featured = GameCatalog.all[(today.dayOfYear + 3) % GameCatalog.all.size]
+    val open = GameCatalog.all.filter { TrendingPack.isUnlocked(it.id, s.bests) }
+    val featured = open[(today.dayOfYear + 3) % open.size]
     val scope = rememberCoroutineScope()
     var rewardMsg by remember { mutableStateOf<String?>(null) }
 
@@ -200,7 +203,18 @@ fun HomeScreen(
             }
         }
         item {
-            SectionHeader("Featured", Modifier.padding(horizontal = 20.dp))
+            // Trending pack
+            val pack = TrendingPack.games.map { GameCatalog[it] }
+            val opened = TrendingPack.unlockedCount(s.bests)
+            SectionHeader("${TrendingPack.TITLE} pack · $opened of ${pack.size} open", Modifier.padding(horizontal = 20.dp).padding(top = 4.dp))
+            Text(
+                TrendingPack.nextLocked(s.bests)?.let { "Reach a game's goal to open ${GameCatalog[it].title}" } ?: "Every Trending game is open. Chase the leaderboards!",
+                style = MaterialTheme.typography.bodySmall, color = Palette.TextMuted, modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp),
+            )
+            GameRow(pack, s.bests, onGame, locked = { !TrendingPack.isUnlocked(it.id, s.bests) }, goal = { TrendingPack.goals[it.id] })
+        }
+        item {
+            SectionHeader("Featured", Modifier.padding(horizontal = 20.dp).padding(top = 12.dp))
             FeaturedCard(featured, s.bestAnyMode(featured.id.key), Modifier.padding(horizontal = 20.dp)) { onGame(featured.id) }
         }
         item {
@@ -235,16 +249,43 @@ private fun FeaturedCard(info: GameInfo, best: Int?, modifier: Modifier, onClick
 }
 
 @Composable
-private fun GameRow(games: List<GameInfo>, bests: Map<String, Int>, onGame: (GameId) -> Unit) {
+private fun GameRow(
+    games: List<GameInfo>,
+    bests: Map<String, Int>,
+    onGame: (GameId) -> Unit,
+    locked: (GameInfo) -> Boolean = { false },
+    goal: (GameInfo) -> Int? = { null },
+) {
     LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         items(games, key = { it.id.key }) { g ->
             val best = bests.filterKeys { it.startsWith(g.id.key + "|") }.values.maxOrNull()
+            val isLocked = locked(g)
             Column(Modifier.width(140.dp).clickable { onGame(g.id) }) {
-                GameArt(g, Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(22.dp)), animate = false)
+                Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(22.dp))) {
+                    GameArt(g, Modifier.fillMaxSize(), animate = false)
+                    if (isLocked) LockVeil()
+                }
                 Spacer(Modifier.height(8.dp))
-                Text(g.title, style = MaterialTheme.typography.titleSmall, maxLines = 1)
-                Text(best?.let { "Best ${formatScore(it)}" } ?: g.category.label, style = MaterialTheme.typography.bodySmall, color = Palette.TextMuted)
+                Text(g.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val target = goal(g)
+                val line = when {
+                    isLocked -> "Locked"
+                    target != null && (best ?: 0) >= target -> "Goal reached · ${formatScore(best ?: 0)}"
+                    target != null -> "Goal ${formatScore(target)}" + (best?.let { " · best ${formatScore(it)}" } ?: "")
+                    else -> best?.let { "Best ${formatScore(it)}" } ?: g.category.label
+                }
+                Text(line, style = MaterialTheme.typography.bodySmall, color = if (target != null && !isLocked && (best ?: 0) >= target) Palette.Success else Palette.TextMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+        }
+    }
+}
+
+/** Dark veil with a padlock over a locked game's art. */
+@Composable
+fun LockVeil() {
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(44.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.Lock, "Locked", tint = Color.White)
         }
     }
 }
@@ -277,24 +318,31 @@ fun GamesScreen(c: AppContainer, onGame: (GameId) -> Unit, onPlay: (GameId, Game
         }
         items(list, key = { it.id.key }) { g ->
             val best = s.bestAnyMode(g.id.key)
+            val locked = !TrendingPack.isUnlocked(g.id, s.bests)
             Column(Modifier.clip(RoundedCornerShape(24.dp)).background(Palette.Surface).clickable { onGame(g.id) }) {
                 Box {
                     GameArt(g, Modifier.fillMaxWidth().aspectRatio(1.1f), animate = false)
+                    if (locked) Box(Modifier.matchParentSize()) { LockVeil() }
                     Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (g.isNew) Pill("New", Palette.Secondary, filled = true)
                         if (g.popular) Pill("Popular", Palette.Accent, filled = true)
+                        if (g.id in TrendingPack) Pill(TrendingPack.TITLE, g.accent, filled = true)
                     }
                 }
                 Column(Modifier.padding(12.dp)) {
-                    Text(g.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                    Text(best?.let { "Best ${formatScore(it)}" } ?: "No score yet", style = MaterialTheme.typography.bodySmall, color = Palette.TextMuted)
+                    Text(g.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        if (locked) TrendingPack.lockHint(g.id, s.bests) else best?.let { "Best ${formatScore(it)}" } ?: "No score yet",
+                        style = MaterialTheme.typography.bodySmall, color = Palette.TextMuted, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    )
                     Spacer(Modifier.height(10.dp))
                     Row(
-                        Modifier.fillMaxWidth().height(38.dp).clip(RoundedCornerShape(12.dp)).background(g.accent.copy(alpha = 0.18f)).clickable { onPlay(g.id, GameMode.CLASSIC) },
+                        Modifier.fillMaxWidth().height(38.dp).clip(RoundedCornerShape(12.dp)).background(if (locked) Palette.Outline.copy(alpha = 0.4f) else g.accent.copy(alpha = 0.18f))
+                            .clickable { if (locked) onGame(g.id) else onPlay(g.id, GameMode.CLASSIC) },
                         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(Icons.Rounded.PlayArrow, null, tint = g.accent, modifier = Modifier.size(18.dp))
-                        Text("Play", style = MaterialTheme.typography.labelLarge, color = g.accent)
+                        Icon(if (locked) Icons.Rounded.Lock else Icons.Rounded.PlayArrow, null, tint = if (locked) Palette.TextMuted else g.accent, modifier = Modifier.size(18.dp))
+                        Text(if (locked) "Locked" else "Play", style = MaterialTheme.typography.labelLarge, color = if (locked) Palette.TextMuted else g.accent)
                     }
                 }
             }
@@ -339,6 +387,7 @@ fun GameDetailScreen(c: AppContainer, id: GameId, onBack: () -> Unit, onPlay: (G
                     Column { Text("Global top", style = MaterialTheme.typography.labelMedium, color = Palette.TextMuted); Text(if (online) top.firstOrNull()?.score?.let(::formatScore) ?: "—" else "Offline", style = ScoreStyle.copy(fontSize = 26.sp), color = Palette.Accent) }
                 }
             }
+            if (id in TrendingPack) TrendingGoalCard(info, s.bests)
             SectionHeader("Mode")
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GameMode.entries.filter { it.selectable }.forEach { m -> SelectChip(m.label, mode == m, { mode = m }) }
@@ -375,7 +424,46 @@ fun GameDetailScreen(c: AppContainer, id: GameId, onBack: () -> Unit, onPlay: (G
                 }
             }
             Spacer(Modifier.height(24.dp))
-            GradientButton("Play ${mode.label}", { onPlay(id, mode) }, Modifier.fillMaxWidth().padding(bottom = 24.dp), icon = Icons.Rounded.PlayArrow, height = 60.dp)
+            if (TrendingPack.isUnlocked(id, s.bests)) {
+                GradientButton("Play ${mode.label}", { onPlay(id, mode) }, Modifier.fillMaxWidth().padding(bottom = 24.dp), icon = Icons.Rounded.PlayArrow, height = 60.dp)
+            } else {
+                GhostButton(TrendingPack.lockHint(id, s.bests), {}, Modifier.fillMaxWidth().padding(bottom = 24.dp), icon = Icons.Rounded.Lock)
+            }
+        }
+    }
+}
+
+/** Goal and lock status for a Trending pack game on its detail screen. */
+@Composable
+private fun TrendingGoalCard(info: GameInfo, bests: Map<String, Int>) {
+    val goal = TrendingPack.goal(info.id)
+    val best = TrendingPack.best(bests, info.id)
+    val unlocked = TrendingPack.isUnlocked(info.id, bests)
+    val reached = TrendingPack.isCleared(bests, info.id)
+    Card(Modifier.fillMaxWidth().padding(top = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(40.dp).clip(CircleShape).background(info.accent.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
+                Icon(if (unlocked) Icons.Rounded.LocalFireDepartment else Icons.Rounded.Lock, null, tint = info.accent)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    when {
+                        !unlocked -> "Locked · ${TrendingPack.TITLE} pack"
+                        reached -> "Goal reached"
+                        else -> "${TrendingPack.TITLE} goal: ${formatScore(goal)} ${info.scoreUnit}"
+                    },
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    when {
+                        !unlocked -> TrendingPack.lockHint(info.id, bests) + ". Goals count in any mode."
+                        reached -> "Nice! This one counts towards opening the rest of the pack."
+                        else -> "Score ${formatScore(goal)} in any mode to open the next Trending game." + (best?.let { " Best so far ${formatScore(it)}." } ?: "")
+                    },
+                    style = MaterialTheme.typography.bodySmall, color = Palette.TextMuted,
+                )
+            }
         }
     }
 }

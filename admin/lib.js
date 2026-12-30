@@ -12,6 +12,14 @@ export const GAMES = [
   ["number_blitz", "Number Blitz"],
   ["jump_or_die", "Jump or Die"],
   ["last_second", "Last Second"],
+  ["chai_pour", "Chai Pour"],
+  ["hit_six", "Sixer Time"],
+  ["rickshaw_rush", "Rickshaw Rush"],
+  ["phone_balance", "Don't Drop the Phone"],
+  ["reel_rush", "Reel Rush"],
+  ["ladoo_catch", "Ladoo Catch"],
+  ["signal_go", "Signal Go"],
+  ["rangoli_dots", "Rangoli Dots"],
 ];
 export const GAME_TITLE = Object.fromEntries(GAMES);
 export const BOARD_MODES = ["classic", "time_attack_30", "time_attack_60", "endless", "daily"];

@@ -18,6 +18,7 @@ import com.gopinath.onefinger.data.repo.RunSummary
 import com.gopinath.onefinger.data.repo.RunTicket
 import com.gopinath.onefinger.domain.Characters
 import com.gopinath.onefinger.domain.Ladder
+import com.gopinath.onefinger.domain.TrendingPack
 import com.gopinath.onefinger.games.CharacterArt
 import com.gopinath.onefinger.games.GameCatalog
 import kotlinx.coroutines.Job
@@ -41,6 +42,9 @@ class PlayViewModel(
     var ladderTargets by mutableStateOf<Ladder.Targets?>(null)
         private set
     var ladderOutcome by mutableStateOf<LadderOutcome?>(null)
+        private set
+    /** Trending pack games opened by the run that just ended. */
+    var packUnlocked by mutableStateOf<List<GameId>>(emptyList())
         private set
 
     sealed interface Phase {
@@ -166,7 +170,9 @@ class PlayViewModel(
         val t = ticket ?: return
         val result = logic.result()
         viewModelScope.launch {
+            val bestsBefore = c.store.current.bests
             var summary = c.games.finish(t, result)
+            packUnlocked = if (gameId in TrendingPack) TrendingPack.newlyUnlocked(bestsBefore, c.store.current.bests) else emptyList()
             val lv = ladder
             val targets = ladderTargets
             if (lv != null && targets != null) {
@@ -187,6 +193,7 @@ class PlayViewModel(
     fun retry() {
         ticket = null
         ladderOutcome = null
+        packUnlocked = emptyList()
         prepare()
     }
 

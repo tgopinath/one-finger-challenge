@@ -3,7 +3,7 @@
  * docs/ARCHITECTURE.md and must match the Android app.
  */
 
-/** The 10 games in the order of the ARCHITECTURE.md table (used by the daily rotation). */
+/** Every game id, in the order of the ARCHITECTURE.md tables. */
 export const GAME_IDS = [
   "tap_rush",
   "dont_touch_red",
@@ -15,9 +15,21 @@ export const GAME_IDS = [
   "number_blitz",
   "jump_or_die",
   "last_second",
+  // Trending pack (not in the daily rotation)
+  "chai_pour",
+  "hit_six",
+  "rickshaw_rush",
+  "phone_balance",
+  "reel_rush",
+  "ladoo_catch",
+  "signal_go",
+  "rangoli_dots",
 ] as const;
 
 export type GameId = (typeof GAME_IDS)[number];
+
+/** The original 10 games used by the daily rotation; packs added later never shift it. */
+export const DAILY_GAME_IDS: readonly GameId[] = GAME_IDS.slice(0, 10);
 
 export const GAME_TITLES: Record<GameId, string> = {
   tap_rush: "Tap Rush",
@@ -30,6 +42,14 @@ export const GAME_TITLES: Record<GameId, string> = {
   number_blitz: "Number Blitz",
   jump_or_die: "Jump or Die",
   last_second: "Last Second",
+  chai_pour: "Chai Pour",
+  hit_six: "Sixer Time",
+  rickshaw_rush: "Rickshaw Rush",
+  phone_balance: "Don't Drop the Phone",
+  reel_rush: "Reel Rush",
+  ladoo_catch: "Ladoo Catch",
+  signal_go: "Signal Go",
+  rangoli_dots: "Rangoli Dots",
 };
 
 export const MODES = [

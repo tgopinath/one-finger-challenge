@@ -79,6 +79,15 @@ object ScoreRules {
         GameId.NUMBER_BLITZ to Rule(90, 100_000, 2_000),
         GameId.JUMP_OR_DIE to Rule(30, 1_000_000, 1_000),
         GameId.LAST_SECOND to Rule(0, 1_000_000, 9_000, minRoundMs = 2_000, fixedCap = 3_000),
+        // Trending pack
+        GameId.CHAI_POUR to Rule(20, 100_000, 1_000),
+        GameId.HIT_SIX to Rule(6, 100_000, 1_500),
+        GameId.RICKSHAW_RUSH to Rule(40, 1_000_000, 1_000),
+        GameId.PHONE_BALANCE to Rule(15, 1_000_000, 500),
+        GameId.REEL_RUSH to Rule(80, 100_000, 1_500),
+        GameId.LADOO_CATCH to Rule(30, 100_000, 1_000),
+        GameId.SIGNAL_GO to Rule(60, 100_000, 1_500),
+        GameId.RANGOLI_DOTS to Rule(20, 100_000, 2_000),
     )
 
     private fun fixedRoundMode(mode: GameMode) = mode == GameMode.CLASSIC || mode == GameMode.DAILY || mode == GameMode.FRIEND || mode == GameMode.TOURNAMENT
@@ -145,7 +154,8 @@ object Streak {
 /** The daily challenge is derived deterministically so it works offline and matches the server. */
 object DailyChallengeRules {
     private val EPOCH: LocalDate = LocalDate.of(2026, 1, 1)
-    private val ORDER = GameId.entries // table order in ARCHITECTURE.md
+    /** The original ten games in ARCHITECTURE.md table order; packs added later are not in the rotation. */
+    val ORDER: List<GameId> = GameId.entries.take(10)
 
     data class Daily(val date: LocalDate, val game: GameId, val seed: Long, val rewardCoins: Int, val rules: String)
 

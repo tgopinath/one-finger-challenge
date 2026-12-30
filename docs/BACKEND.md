@@ -153,7 +153,7 @@ cd functions && npm test
 
 | Function | Schedule | What it does |
 |----------|----------|--------------|
-| `rotateDailyChallenge` | 00:00 UTC | Creates today's and tomorrow's `daily_challenges` doc if missing (game = table order, index = days since 2026-01-01 mod 10, reward 50). Admin-scheduled days are kept. |
+| `rotateDailyChallenge` | 00:00 UTC | Creates today's and tomorrow's `daily_challenges` doc if missing (game = table order, index = days since 2026-01-01 mod 10 over the original ten games (`DAILY_GAME_IDS`; the Trending pack is not rotated), reward 50). Admin-scheduled days are kept. |
 | `weeklyChampion` | Mon 00:05 UTC | Winner of each game's previous `classic` weekly board gets 200 coins + push; the board gets `champion` |
 | `aggregateAdminStats` | hourly at :55 UTC | Writes `admin_stats/{today}` with count/sum/avg aggregations |
 | `pruneOldBoards` | 00:30 UTC | Deletes period boards whose `periodEndAt` is more than 90 days ago; marks abandoned sessions `expired` |

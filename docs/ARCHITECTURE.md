@@ -74,6 +74,26 @@ Adding a game = one `GameInfo` entry in `GameRegistry` + a logic + a renderer.
 | `jump_or_die` | Jump or Die | Auto-runner; one tap = one fixed jump | metres run |
 | `last_second` | Last Second | Stop the clock at exactly the target time; the display hides after a while | Σ max(0, 1000 − diff ms) over 3 rounds |
 
+### Trending pack (`domain/TrendingPack.kt`)
+
+Eight original games themed on everyday Indian internet culture. No characters, music,
+brands, real people or meme images: every visual is drawn in code. The first three are open;
+reaching a pack game's goal score (in any mode, from personal bests) opens the next one in pack
+order. Locks apply only when a player picks a game; daily, tournament and friend runs always
+open. The pack is **not** part of the daily rotation, which stays on the original ten games.
+Classic/endless have 3 lives where noted; the 30 s / 60 s modes swap lives for small penalties.
+
+| id | Title | Core rule | Score | Goal |
+|----|-------|-----------|-------|------|
+| `chai_pour` | Chai Pour | Tap to start pouring, tap to stop on the line; pours speed up, the good band narrows | perfect 10 + 2 × streak (max +10), good 3–9 | 50 |
+| `hit_six` | Sixer Time | Tap as the ball reaches the bat; ±35 ms six, ±80 four, ±140 single, else a wicket (3) | runs | 24 |
+| `reel_rush` | Reel Rush | Like only reels of the trending topic as the feed scrolls; the trend switches every 6–9 reels | 10 + 2 × combo (max +20) | 150 |
+| `ladoo_catch` | Ladoo Catch | Tap a column to slide the plate; catch ladoos, dodge chillies | 2 (+1 per 5 combo, max +3), golden 10 | 40 |
+| `signal_go` | Signal Go | Tap on green; red/amber tease = jumped, late = honk, walk sign = hold | 10–100 by reaction, +5 per held walk sign | 300 |
+| `rickshaw_rush` | Rickshaw Rush | Tap left/right half to change lane on a 3-lane road; every row is provably escapable | metres (screen height = 10 m) + 5 per token | 100 |
+| `phone_balance` | Don't Drop the Phone | Tap the side the phone leans to; notification buzzes knock it; drops at 55° | 10 per second + 3 per buzz survived | 150 |
+| `rangoli_dots` | Rangoli Dots | Repeat a lit dot sequence on a diamond grid; +1 dot per pattern, grid grows 3→4→5 | 2 per dot + 5 × length per pattern | 50 |
+
 ### Modes
 
 | Mode | Rule | Ranked? |
@@ -165,6 +185,14 @@ Triggers: `onFriendChallengeCompleted` → FCM "Friend beat your score".
 | number_blitz | 90 | 100000 | 2000 |
 | jump_or_die | 30 | 1000000 | 1000 |
 | last_second | — | 3000 (3 × 1000) | 9000 |
+| chai_pour | 20 | 100000 | 1000 |
+| hit_six | 6 | 100000 | 1500 |
+| rickshaw_rush | 40 | 1000000 | 1000 |
+| phone_balance | 15 | 1000000 | 500 |
+| reel_rush | 80 | 100000 | 1500 |
+| ladoo_catch | 30 | 100000 | 1000 |
+| signal_go | 60 | 100000 | 1500 |
+| rangoli_dots | 20 | 100000 | 2000 |
 
 Reaction Master also rejects any round under 100 ms (`stats.bestMs < 100`), which is
 below human reaction time.

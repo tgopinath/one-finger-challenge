@@ -13,7 +13,17 @@ enum class GameId(val key: String) {
     BALL_ESCAPE("ball_escape"),
     NUMBER_BLITZ("number_blitz"),
     JUMP_OR_DIE("jump_or_die"),
-    LAST_SECOND("last_second");
+    LAST_SECOND("last_second"),
+
+    // Trending pack (see domain.TrendingPack). Not part of the daily rotation.
+    CHAI_POUR("chai_pour"),
+    HIT_SIX("hit_six"),
+    RICKSHAW_RUSH("rickshaw_rush"),
+    PHONE_BALANCE("phone_balance"),
+    REEL_RUSH("reel_rush"),
+    LADOO_CATCH("ladoo_catch"),
+    SIGNAL_GO("signal_go"),
+    RANGOLI_DOTS("rangoli_dots");
 
     companion object {
         fun fromKey(key: String): GameId? = entries.firstOrNull { it.key == key }
