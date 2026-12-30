@@ -84,7 +84,7 @@ object CharacterArt {
     private fun starPath(c: Offset, r: Float) = Path().apply {
         for (i in 0 until 10) {
             val rr = if (i % 2 == 0) r else r * 0.45f
-            val a = Math.PI / 5 * i - Math.PI / 2
+            val a = kotlin.math.PI / 5 * i - kotlin.math.PI / 2
             val p = Offset(c.x + (rr * kotlin.math.cos(a)).toFloat(), c.y + (rr * kotlin.math.sin(a)).toFloat())
             if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y)
         }

@@ -54,6 +54,8 @@ object RenderKit {
 
     val DrawScope.unit: Float get() = min(size.width, size.height)
 
+    fun radians(degrees: Double): Double = degrees * kotlin.math.PI / 180
+
     fun lerp(a: Float, b: Float, t: Float) = a + (b - a) * t
 
     fun hsv(h: Float, s: Float, v: Float, a: Float = 1f): Color = Color.hsv(((h % 360f) + 360f) % 360f, s.coerceIn(0f, 1f), v.coerceIn(0f, 1f), a)

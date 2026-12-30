@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.unit.sp
+import com.gopinath.onefinger.games.RenderKit
 import com.gopinath.onefinger.games.RenderKit.centeredText
 import com.gopinath.onefinger.games.RenderKit.dotGrid
 import com.gopinath.onefinger.games.RenderKit.glowCircle
@@ -35,7 +36,7 @@ object TapRushRenderer {
                 drawLine(Color.White, c + Offset(-k, -k), c + Offset(k, k), r * 0.16f, StrokeCap.Round)
                 drawLine(Color.White, c + Offset(k, -k), c + Offset(-k, k), r * 0.16f, StrokeCap.Round)
                 for (i in 0 until 8) {
-                    val a = Math.toRadians(i * 45.0 + now / 8.0)
+                    val a = RenderKit.radians(i * 45.0 + now / 8.0)
                     val o = Offset(kotlin.math.cos(a).toFloat(), kotlin.math.sin(a).toFloat())
                     drawLine(Skull, c + o * (r * 1.02f), c + o * (r * 1.25f), r * 0.1f, StrokeCap.Round)
                 }

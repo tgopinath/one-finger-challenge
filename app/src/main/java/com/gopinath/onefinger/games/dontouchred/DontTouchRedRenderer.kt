@@ -37,7 +37,7 @@ object DontTouchRedRenderer {
             val t = ((now - b.atMs) / 500f).coerceIn(0f, 1f)
             val col = color(b.kind)
             for (i in 0 until 10) {
-                val a = i * 36.0 * Math.PI / 180
+                val a = i * 36.0 * kotlin.math.PI / 180
                 val d = size.minDimension * 0.12f * t
                 drawCircle(col.copy(alpha = 1f - t), size.minDimension * 0.012f, Offset(b.x + kotlin.math.cos(a).toFloat() * d, b.y + kotlin.math.sin(a).toFloat() * d))
             }

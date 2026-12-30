@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.TextMeasurer
+import com.gopinath.onefinger.games.RenderKit
 import com.gopinath.onefinger.games.RenderKit.glowCircle
 import com.gopinath.onefinger.games.RenderKit.verticalBackground
 
@@ -53,8 +54,8 @@ object PrismHopRenderer {
                 for (q in 0 until 4) {
                     val path = Path().apply {
                         moveTo(c.x, c.y)
-                        val a1 = Math.toRadians(q * 90.0)
-                        val a2 = Math.toRadians(q * 90.0 + 90)
+                        val a1 = RenderKit.radians(q * 90.0)
+                        val a2 = RenderKit.radians(q * 90.0 + 90)
                         lineTo(c.x + (kotlin.math.cos(a1) * r).toFloat(), c.y + (kotlin.math.sin(a1) * r).toFloat())
                         lineTo(c.x + (kotlin.math.cos(a2) * r).toFloat(), c.y + (kotlin.math.sin(a2) * r).toFloat())
                         close()

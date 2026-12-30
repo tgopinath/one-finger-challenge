@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101116">
+<meta name="description" content="18 one-finger mini-games: tap, drop, hop and react.">
+<title>One Finger Challenge</title>
+<style>
+html,body{margin:0;height:100%;background:#101116;overflow:hidden;overscroll-behavior:none;touch-action:none;font-family:system-ui,sans-serif;color:#fff}
+#app{position:fixed;inset:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:8px;pointer-events:none}
+#load b{font-size:26px}#load span{color:#a1a1aa}
+</style>
+</head>
+<body>
+<div id="load" role="status"><b>One Finger Challenge</b><span id="msg">Loading…</span></div>
+<div id="app"></div>
+<script>
+// Short synthesised sounds, matching the app's: [from Hz, to Hz, seconds, volume] or a list of notes.
+var ofcCtx=null,ofcSounds={tap:[[880,880,.04,.2]],hit:[[660,990,.08,.25]],perfect:[[784,784,.09,.25],[988,988,.09,.25],[1319,1319,.12,.25]],coin:[[1319,1319,.07,.2],[1760,1760,.09,.2]],miss:[[300,200,.12,.25]],fail:[[420,90,.45,.3]],level:[[523,523,.1,.22],[659,659,.1,.22],[784,784,.1,.22],[1047,1047,.14,.22]],tick:[[1200,1200,.03,.16]],count:[[600,600,.09,.22]],go:[[1000,1000,.18,.25]]};
+window.ofcPlay=function(n){try{ofcCtx=ofcCtx||new AudioContext();if(ofcCtx.state==='suspended')ofcCtx.resume();var t=ofcCtx.currentTime;(ofcSounds[n]||[]).forEach(function(s){var o=ofcCtx.createOscillator(),g=ofcCtx.createGain();o.frequency.setValueAtTime(s[0],t);o.frequency.exponentialRampToValueAtTime(s[1],t+s[2]);g.gain.setValueAtTime(s[3],t);g.gain.exponentialRampToValueAtTime(.001,t+s[2]);o.connect(g).connect(ofcCtx.destination);o.start(t);o.stop(t+s[2]);t+=s[2]*.7;});}catch(e){}};
+window.addEventListener('error',function(e){var l=document.getElementById('load');if(l)document.getElementById('msg').textContent='This browser could not start the game. Please update it and try again.';});
+</script>
+<script src="onefinger.js"></script>
+</body>
+</html>

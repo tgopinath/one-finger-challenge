@@ -22,7 +22,7 @@ object RangoliDotsRenderer {
     /** A small flower drawn where a pattern stroke lands. */
     private fun DrawScope.petals(c: Offset, r: Float, color: Color, turn: Float) {
         for (k in 0 until 8) {
-            val a = turn + k * Math.PI.toFloat() / 4f
+            val a = turn + k * kotlin.math.PI.toFloat() / 4f
             drawCircle(color.copy(alpha = 0.85f), r * 0.32f, c + Offset(cos(a) * r * 0.55f, sin(a) * r * 0.55f))
         }
         drawCircle(Color(0xFFFDE047), r * 0.3f, c)

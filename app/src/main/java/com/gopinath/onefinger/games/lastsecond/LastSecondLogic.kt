@@ -143,7 +143,7 @@ class LastSecondLogic : BaseGame() {
         fun format(ms: Long): String {
             val s = ms / 1000
             val cs = (ms % 1000) / 10
-            return "%d.%02d".format(s, cs)
+            return "$s.${cs.toString().padStart(2, '0')}"
         }
     }
 }

@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.unit.sp
+import com.gopinath.onefinger.games.RenderKit
 import com.gopinath.onefinger.games.RenderKit.centeredText
 import com.gopinath.onefinger.games.RenderKit.verticalBackground
 import com.gopinath.onefinger.games.reelrush.ReelRushLogic.Topic
@@ -61,7 +62,7 @@ object ReelRushRenderer {
             Topic.Dance -> {
                 val path = Path()
                 for (i in 0 until 10) {
-                    val a = Math.toRadians(-90.0 + i * 36.0)
+                    val a = RenderKit.radians(-90.0 + i * 36.0)
                     val rr = if (i % 2 == 0) r * 0.7f else r * 0.3f
                     val p = c + Offset((cos(a) * rr).toFloat(), (sin(a) * rr).toFloat())
                     if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y)

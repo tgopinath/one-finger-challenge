@@ -122,7 +122,7 @@ object HitSixRenderer {
             HitSixLogic.Phase.Delivery -> {
                 val p = g.progress
                 val bounce = 0.62f
-                val lift = if (p < bounce) sin(p / bounce * Math.PI.toFloat()) * f.nearW * 0.35f * (1 - p) else sin((p - bounce) / (1 - bounce) * Math.PI.toFloat() * 0.5f) * f.nearW * 0.25f
+                val lift = if (p < bounce) sin(p / bounce * kotlin.math.PI.toFloat()) * f.nearW * 0.35f * (1 - p) else sin((p - bounce) / (1 - bounce) * kotlin.math.PI.toFloat() * 0.5f) * f.nearW * 0.25f
                 val x = f.cx + g.line * f.halfW(p) * 0.25f * p
                 val y = f.y(p)
                 drawOval(Color.Black.copy(alpha = 0.25f), Offset(x - br * lerp(0.5f, 1.1f, p), y - br * 0.3f), Size(br * lerp(1f, 2.2f, p), br * 0.6f))
@@ -140,7 +140,7 @@ object HitSixRenderer {
                         HitSixLogic.Shot.Four -> Offset(size.width * (0.5f + dir * 0.55f), size.height * 0.3f)
                         else -> Offset(size.width * (0.5f + dir * 0.2f), size.height * 0.6f)
                     }
-                    val arc = if (shot == HitSixLogic.Shot.Six) -size.height * 0.15f * sin(t * Math.PI.toFloat()) else 0f
+                    val arc = if (shot == HitSixLogic.Shot.Six) -size.height * 0.15f * sin(t * kotlin.math.PI.toFloat()) else 0f
                     drawCircle(Ball, br * lerp(1.1f, 0.4f, t), Offset(lerp(start.x, far.x, t), lerp(start.y, far.y, t) + arc))
                 }
                 if (shot != null) {
