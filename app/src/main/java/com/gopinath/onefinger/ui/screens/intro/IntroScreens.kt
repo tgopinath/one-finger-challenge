@@ -205,6 +205,13 @@ fun AuthScreen(c: AppContainer, onDone: () -> Unit) {
         }
     }
 
+    // Someone who used Google here before is signed in without a tap; a new player sees Google's one-tap sheet once.
+    LaunchedEffect(Unit) {
+        if (!googleReady) return@LaunchedEffect
+        val token = com.baniantree.signin.autoGoogleIdToken(context, BuildConfig.GOOGLE_WEB_CLIENT_ID)
+        if (token != null && !busy) run { c.account.signInWithGoogle(token) }
+    }
+
     Column(
         Modifier.fillMaxSize().background(Palette.Background).statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

@@ -328,7 +328,7 @@ fun SettingsScreen(c: AppContainer, onBack: () -> Unit, onSignedOut: () -> Unit)
             Link("Privacy policy", null) { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.PRIVACY_URL))) }
             Link("Terms and conditions", null) { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.TERMS_URL))) }
             SectionHeader("Account")
-            if (!s.profile.isGuest) Link("Log out", s.profile.email) { scope.launch { c.account.signOut(); onSignedOut() } }
+            if (!s.profile.isGuest) Link("Log out", s.profile.email) { scope.launch { com.baniantree.signin.GoogleSignIn.signedOut(context); c.account.signOut(); onSignedOut() } }
             Link("Delete account", "Removes your profile, scores and coins", danger = true) { confirmDelete = true }
             error?.let { Text(it, color = Palette.Danger, style = MaterialTheme.typography.bodySmall) }
             Spacer(Modifier.height(16.dp))
@@ -344,7 +344,7 @@ fun SettingsScreen(c: AppContainer, onBack: () -> Unit, onSignedOut: () -> Unit)
         confirmButton = {
             TextButton(onClick = {
                 scope.launch {
-                    runCatching { c.account.deleteAccount() }.onSuccess { confirmDelete = false; onSignedOut() }.onFailure { error = it.message; confirmDelete = false }
+                    runCatching { c.account.deleteAccount() }.onSuccess { com.baniantree.signin.GoogleSignIn.signedOut(context); confirmDelete = false; onSignedOut() }.onFailure { error = it.message; confirmDelete = false }
                 }
             }) { Text("Delete", color = Palette.Danger) }
         },
