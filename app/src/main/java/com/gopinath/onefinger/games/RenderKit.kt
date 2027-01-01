@@ -15,6 +15,9 @@ import kotlin.math.min
 
 /** Small drawing helpers shared by the game renderers. */
 object RenderKit {
+    /** Set by the app to show in-game words in the chosen language (this file is also compiled for the web build). */
+    var translate: (String) -> String = { it }
+
     fun DrawScope.verticalBackground(top: Color, bottom: Color) {
         drawRect(Brush.verticalGradient(listOf(top, bottom)))
     }
@@ -34,7 +37,7 @@ object RenderKit {
         weight: FontWeight = FontWeight.Black,
         alpha: Float = 1f,
     ) {
-        val layout = measurer.measure(text, TextStyle(color = color, fontSize = size, fontWeight = weight, fontFeatureSettings = "tnum"))
+        val layout = measurer.measure(translate(text), TextStyle(color = color, fontSize = size, fontWeight = weight, fontFeatureSettings = "tnum"))
         drawText(layout, topLeft = Offset(center.x - layout.size.width / 2f, center.y - layout.size.height / 2f), alpha = alpha.coerceIn(0f, 1f))
     }
 

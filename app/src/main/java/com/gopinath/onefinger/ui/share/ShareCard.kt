@@ -1,5 +1,6 @@
 package com.gopinath.onefinger.ui.share
 
+import com.baniantree.lang.tr
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -31,13 +32,13 @@ object ShareCard {
         val card = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x26FFFFFF }
         c.drawRoundRect(RectF(80f, 300f, w - 80f, 1050f), 64f, 64f, card)
 
-        fun text(s: String, x: Float, y: Float, size: Float, color: Int, bold: Boolean = true, center: Boolean = true) {
+        fun text(english: String, x: Float, y: Float, size: Float, color: Int, bold: Boolean = true, center: Boolean = true) {
             val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 this.color = color; textSize = size
                 typeface = Typeface.create(Typeface.SANS_SERIF, if (bold) Typeface.BOLD else Typeface.NORMAL)
                 textAlign = if (center) Paint.Align.CENTER else Paint.Align.LEFT
             }
-            c.drawText(s, x, y, p)
+            c.drawText(tr(english), x, y, p)
         }
         text("ONE FINGER CHALLENGE", w / 2f, 170f, 44f, 0xFFFFFFFF.toInt())
         text("One Finger. One Chance. One Champion.", w / 2f, 230f, 32f, 0xFFA1A1AA.toInt(), bold = false)
@@ -64,15 +65,15 @@ object ShareCard {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
             putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_TEXT, message)
+            putExtra(Intent.EXTRA_TEXT, tr(message))
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        context.startActivity(Intent.createChooser(intent, "Share result").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        context.startActivity(Intent.createChooser(intent, tr("Share result")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     fun shareText(context: Context, message: String) {
-        val intent = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, message) }
-        context.startActivity(Intent.createChooser(intent, "Share").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val intent = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, tr(message)) }
+        context.startActivity(Intent.createChooser(intent, tr("Share")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
 }

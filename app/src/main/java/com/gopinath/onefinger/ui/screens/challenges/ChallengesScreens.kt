@@ -1,5 +1,6 @@
 package com.gopinath.onefinger.ui.screens.challenges
 
+import com.baniantree.lang.asTyped
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,12 +27,12 @@ import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.GroupAdd
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material3.Icon
+import com.baniantree.lang.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
+import com.baniantree.lang.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -225,7 +226,7 @@ fun ChallengesScreen(
                             Avatar(f.avatarId, 36.dp)
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(f.username, style = MaterialTheme.typography.titleSmall)
+                                Text(asTyped(f.username), style = MaterialTheme.typography.titleSmall)
                                 if (f.pending) Text(if (f.incoming) "Wants to be friends" else "Request sent", style = MaterialTheme.typography.bodySmall, color = Palette.TextMuted)
                             }
                             if (f.pending && f.incoming) {

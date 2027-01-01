@@ -1,5 +1,7 @@
 package com.baniantree.update;
 
+import static com.baniantree.lang.LangKt.tr;
+
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -148,17 +150,17 @@ public class AutoUpdate extends ContentProvider implements Application.ActivityL
         dialogOpen = true;
         CharSequence label = a.getApplicationInfo().loadLabel(a.getPackageManager());
         new AlertDialog.Builder(a)
-            .setTitle("Update available")
-            .setMessage("A newer version of " + label + (version.isEmpty() ? "" : " (" + version + ")")
-                + " is ready. It downloads in your browser; open the file to install it. Your data stays.")
-            .setPositiveButton("Update", (d, w) -> {
+            .setTitle(tr("Update available"))
+            .setMessage(tr("A newer version of " + label + (version.isEmpty() ? "" : " (" + version + ")")
+                + " is ready. It downloads in your browser; open the file to install it. Your data stays."))
+            .setPositiveButton(tr("Update"), (d, w) -> {
                 try {
                     a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 } catch (ActivityNotFoundException e) {
                     Log.w(TAG, "No browser to download the update", e);
                 }
             })
-            .setNegativeButton("Later", (d, w) -> later(a))
+            .setNegativeButton(tr("Later"), (d, w) -> later(a))
             .setOnCancelListener(d -> later(a))
             .setOnDismissListener(d -> dialogOpen = false)
             .show();

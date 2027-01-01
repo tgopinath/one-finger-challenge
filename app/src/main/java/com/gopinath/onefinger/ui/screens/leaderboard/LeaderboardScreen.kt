@@ -1,5 +1,7 @@
 package com.gopinath.onefinger.ui.screens.leaderboard
 
+import com.baniantree.lang.asTyped
+import com.baniantree.lang.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -23,7 +25,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
-import androidx.compose.material3.Text
+import com.baniantree.lang.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -163,7 +165,7 @@ private fun EntryRow(e: BoardEntry, pinned: Boolean = false) {
         Avatar(e.avatarId, 36.dp)
         Spacer(Modifier.width(10.dp))
         Text(flagEmoji(e.countryCode), Modifier.padding(end = 6.dp))
-        Text(if (e.isMe) "${e.username} (you)" else e.username, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
+        Text(asTyped(if (e.isMe) "${e.username} ${tr("(you)")}" else e.username), Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
         Text(formatScore(e.score), style = ScoreStyle.copy(fontSize = 18.sp))
     }
 }
@@ -181,7 +183,7 @@ private fun Podium(top: List<BoardEntry>) {
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Avatar(e.avatarId, size, ring = color)
                 Spacer(Modifier.height(6.dp))
-                Text(e.username, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (e.isMe) Palette.Secondary else Palette.Text)
+                Text(asTyped(e.username), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (e.isMe) Palette.Secondary else Palette.Text)
                 Text("${flagEmoji(e.countryCode)} ${formatScore(e.score)}", style = MaterialTheme.typography.bodySmall, color = Palette.TextMuted)
                 Spacer(Modifier.height(8.dp))
                 PodiumBlock(e.rank, color, height)

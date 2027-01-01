@@ -1,5 +1,6 @@
 package com.gopinath.onefinger.ui.screens.home
 
+import com.baniantree.lang.asTyped
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,12 +34,12 @@ import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material3.Icon
+import com.baniantree.lang.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
+import com.baniantree.lang.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -128,7 +129,7 @@ fun HomeScreen(
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Welcome back", style = MaterialTheme.typography.bodySmall, color = Palette.TextMuted)
-                    Text(s.profile.username, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(asTyped(s.profile.username), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 CoinPill(s.profile.coins, onClick = onShop)
                 IconButton(onClick = onNotifications) { Icon(Icons.Rounded.Notifications, "Notifications") }
@@ -419,7 +420,7 @@ fun GameDetailScreen(c: AppContainer, id: GameId, onBack: () -> Unit, onPlay: (G
                     RankBadge(e.rank, Modifier.width(40.dp))
                     Avatar(e.avatarId, 32.dp)
                     Spacer(Modifier.width(10.dp))
-                    Text("${flagEmoji(e.countryCode)}  ${e.username}", Modifier.weight(1f), maxLines = 1, color = if (e.isMe) Palette.Secondary else Palette.Text)
+                    Text(asTyped("${flagEmoji(e.countryCode)}  ${e.username}"), Modifier.weight(1f), maxLines = 1, color = if (e.isMe) Palette.Secondary else Palette.Text)
                     Text(formatScore(e.score), style = ScoreStyle.copy(fontSize = 16.sp))
                 }
             }

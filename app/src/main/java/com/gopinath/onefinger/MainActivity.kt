@@ -1,5 +1,6 @@
 package com.gopinath.onefinger
 
+import com.baniantree.lang.KeepLayout
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -32,7 +33,7 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
         setContent {
             OneFingerTheme {
-                AppNav(c, pending) { pending = null }
+                KeepLayout { AppNav(c, pending) { pending = null } }
             }
         }
         if (Build.VERSION.SDK_INT >= 33 && c.store.current.onboarded) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)

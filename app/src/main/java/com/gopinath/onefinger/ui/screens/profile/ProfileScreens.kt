@@ -1,5 +1,8 @@
 package com.gopinath.onefinger.ui.screens.profile
 
+import com.baniantree.lang.asTyped
+import com.baniantree.lang.Lang
+import com.baniantree.lang.LanguageDialog
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -37,14 +40,14 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
+import com.baniantree.lang.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
+import com.baniantree.lang.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -121,7 +124,7 @@ fun ProfileScreen(c: AppContainer, onAchievements: () -> Unit, onSettings: () ->
                 Avatar(s.profile.avatarId, 72.dp, ring = if (s.profile.premium) Palette.Accent else null)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(s.profile.username, style = MaterialTheme.typography.headlineSmall)
+                    Text(asTyped(s.profile.username), style = MaterialTheme.typography.headlineSmall)
                     Text("${flagEmoji(s.profile.countryCode)}  ${countryName(s.profile.countryCode)}", style = MaterialTheme.typography.bodySmall, color = Palette.TextMuted)
                     Spacer(Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -303,6 +306,7 @@ fun SettingsScreen(c: AppContainer, onBack: () -> Unit, onSignedOut: () -> Unit)
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var confirmDelete by remember { mutableStateOf(false) }
+    var pickLanguage by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     fun set(t: (Settings) -> Settings) = scope.launch {
         val next = c.account.updateSettings(t)
@@ -322,9 +326,7 @@ fun SettingsScreen(c: AppContainer, onBack: () -> Unit, onSignedOut: () -> Unit)
             Toggle("Achievements", s.settings.notifyAchievements) { v -> set { it.copy(notifyAchievements = v) } }
             Text("At most 3 notifications a day.", style = MaterialTheme.typography.bodySmall, color = Palette.TextFaint)
             SectionHeader("General")
-            Link("Language", Locale.getDefault().displayLanguage) {
-                context.startActivity(Intent(android.provider.Settings.ACTION_APP_LOCALE_SETTINGS, Uri.parse("package:" + context.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            }
+            Link("Language", Lang.currentName) { pickLanguage = true }
             Link("Privacy policy", null) { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.PRIVACY_URL))) }
             Link("Terms and conditions", null) { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.TERMS_URL))) }
             SectionHeader("Account")
@@ -336,6 +338,7 @@ fun SettingsScreen(c: AppContainer, onBack: () -> Unit, onSignedOut: () -> Unit)
             Spacer(Modifier.height(24.dp))
         }
     }
+    if (pickLanguage) LanguageDialog { pickLanguage = false }
     if (confirmDelete) AlertDialog(
         onDismissRequest = { confirmDelete = false },
         containerColor = Palette.Surface,

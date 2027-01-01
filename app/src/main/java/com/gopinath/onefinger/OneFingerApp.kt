@@ -1,5 +1,7 @@
 package com.gopinath.onefinger
 
+import com.gopinath.onefinger.games.RenderKit
+import com.baniantree.lang.Lang
 import android.app.Application
 import android.os.Bundle
 import com.gopinath.onefinger.core.Connectivity
@@ -52,6 +54,8 @@ class OneFingerApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        Lang.init(this)
+        RenderKit.translate = Lang::tr
         if (BuildConfig.FIREBASE_CONFIGURED) runCatching { AppCheckSetup.install() }
         container = AppContainer(this)
         Notifications.createChannels(this)

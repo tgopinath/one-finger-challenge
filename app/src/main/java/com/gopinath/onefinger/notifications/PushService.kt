@@ -1,5 +1,6 @@
 package com.gopinath.onefinger.notifications
 
+import com.baniantree.lang.tr
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -30,7 +31,7 @@ enum class Channel(val id: String, val label: String, val topic: String?) {
 object Notifications {
     fun createChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
-        Channel.entries.forEach { nm.createNotificationChannel(NotificationChannel(it.id, it.label, NotificationManager.IMPORTANCE_DEFAULT)) }
+        Channel.entries.forEach { nm.createNotificationChannel(NotificationChannel(it.id, tr(it.label), NotificationManager.IMPORTANCE_DEFAULT)) }
     }
 
     /** Topic subscriptions mirror the in-app toggles; per-user messages are filtered server-side. */
@@ -52,8 +53,8 @@ object Notifications {
         val n = NotificationCompat.Builder(context, channel.id)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(0xFF8B5CF6.toInt())
-            .setContentTitle(title)
-            .setContentText(body)
+            .setContentTitle(tr(title))
+            .setContentText(tr(body))
             .setAutoCancel(true)
             .setContentIntent(pi)
             .build()
